@@ -26,8 +26,8 @@ const TL = {
   hook: [0.35, 1.7],                 // caption 1 in, out
   heroMove: [2.0, 2.6], squash: [2.35, 2.62], grow: [2.55, 3.5],
   cap2: [3.7, 5.55], cap3: [6.55, 8.7], cap4: [9.35, 11.75], cap5: [12.55, 14.3], cap6: [15.4, 17.05],
-  spinEase: [5.4, 7.0], untilt: [5.7, 7.3], straighten: [5.9, 7.4], rungs: [6.3, 7.7], reveal: [6.6, 8.2], rungFade: [7.3, 7.95],
-  tap: [8.4, 9.3], dolly: [9.0, 11.5], panelIn: [10.1, 10.8], type: [10.9, 11.9],
+  spinEase: [5.4, 7.0], untilt: [5.7, 7.3], straighten: [5.9, 7.4], rungs: [6.3, 7.7], reveal: [6.7, 8.45], rungFade: [8.0, 8.7],
+  tap: [8.6, 9.4], dolly: [9.0, 11.5], panelIn: [10.1, 10.8], type: [10.9, 11.9],
   iris: [12.0, 12.95], ballIn: [12.5, 13.2], sev: [13.1, 14.4],
   toList: [14.5, 15.4], rows: [14.9, 15.7], search: [15.8, 16.5], filter: [16.6, 17.1],
   toIcon: [17.2, 18.35], icon: [17.9, 18.6], wordmark: [18.4, 18.9], url: [18.7, 19.5], small: [19.2, 19.7],
@@ -164,7 +164,12 @@ void main(){
     tap = (ring + mer + halo) * fall; }
   vec3 col = mix(uColor, uTapColor, clamp(tap, 0.0, 1.0));
   float a = clamp(0.07 + f * 0.6 + lines * 0.8 + sweep * 0.25 + tap, 0.0, 1.0);
-  a *= (1.0 - smoothstep(uReveal - 0.3, uReveal, abs(vW.x))) * uFade;
+  float allowed = 0.05 + max(vW.y - uReveal, 0.0) * 1.1;
+  float mx = 1.0 - smoothstep(allowed - 0.25, allowed, abs(vW.x));
+  float my = smoothstep(uReveal - 0.45, uReveal, vW.y);
+  float edge = exp(-pow((vW.y - uReveal) * 12.0, 2.0)) * (1.0 - smoothstep(0.0, 0.5, abs(vW.x)));
+  col = mix(col, vec3(1.0, 0.62, 0.12), clamp(edge * 0.85, 0.0, 1.0));
+  a = clamp(a * mx * my + edge * 0.55, 0.0, 1.0) * uFade;
   gl_FragColor = vec4(col, a); }`;
 const bodyMat = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color('#1565c0') }, uTapColor: { value: new THREE.Color('#f57c00') }, uTap: { value: new THREE.Vector3() }, uTapT: { value: new THREE.Vector3(1, 0, 0) }, uTapR: { value: 0 }, uReveal: { value: 0 }, uFade: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, transparent: true, depthWrite: false });
 const body = new THREE.Group(); scene.add(body);
@@ -195,17 +200,16 @@ function updateDna(t) {
   // after spinEase[0] the spin eases to rest facing front (Hermite: start slope .35 rad/s, end slope 0)
   let rotY = spinBase; { const u = prog(t, ...TL.spinEase), d = TL.spinEase[1] - TL.spinEase[0], p0 = spinBase, p1 = Math.PI, m0 = .35 * d; if (t > TL.spinEase[0]) rotY = (2 * u ** 3 - 3 * u ** 2 + 1) * p0 + (u ** 3 - 2 * u ** 2 + u) * m0 + (-2 * u ** 3 + 3 * u ** 2) * p1; }
   dna.rotation.y = rotY; tilt.rotation.z = -.62 * (1 - inOutCubic(prog(t, ...TL.untilt))); dna.position.y = Math.sin(t * .8) * .06 * (1 - prog(t, 5.4, 6.4));
-  const k = inOutCubic(prog(t, ...TL.straighten)), thin = lerp(1, .22, k) * (1 - outCubic(prog(t, 7.4, 8.1)));
+  const k = inOutCubic(prog(t, ...TL.straighten)), thin = lerp(1, .22, k) * (1 - outCubic(prog(t, ...TL.rungFade)));
   strands.forEach(st => { const pos = st.geo.getAttribute('position'), a = pos.array; for (let i = 0; i <= 260; i++) { const c = st.cen[i]; for (let j = 0; j < st.per; j++) { const v = (i * st.per + j) * 3; a[v] = c.x * (1 - k) + (st.base[v] - c.x) * thin; a[v + 1] = c.y + (st.base[v + 1] - c.y) * thin; a[v + 2] = c.z * (1 - k) + (st.base[v + 2] - c.z) * thin; } } pos.needsUpdate = true; });
-  const k2 = inOutCubic(prog(t, ...TL.rungs)), fade = 1 - outCubic(prog(t, ...TL.rungFade)), blue = new THREE.Color('#1565c0');
-  rungMeshes.forEach((m, i) => {
-    const r = rungData[i], tgtAng = Math.round(r.phi / Math.PI) * Math.PI, ang = lerp(r.phi, tgtAng, k2), half = lerp(RAD, Math.max(.25, halfW[i] || .4), k2);
-    const A = new THREE.Vector3(half * Math.cos(ang), r.y, half * Math.sin(ang)), B = new THREE.Vector3(-half * Math.cos(ang), r.y, -half * Math.sin(ang)), d = B.clone().sub(A);
-    m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); const th = lerp(.034, .012, k2) * (fade > .01 ? 1 : 0); m.scale.set(th, d.length(), th);
-    m.material.color.copy(r.col).lerp(blue, k2); m.material.opacity = fade; m.visible = fade > .01;
+  const blue = new THREE.Color('#1565c0');
+  rungMeshes.forEach((m, i) => {   // rungs stay attached to the strands while both collapse into the spine
+    const r = rungData[i], half = RAD * (1 - k), A = new THREE.Vector3(half * Math.cos(r.phi), r.y, half * Math.sin(r.phi)), B = new THREE.Vector3(-half * Math.cos(r.phi), r.y, -half * Math.sin(r.phi)), d = B.clone().sub(A);
+    m.visible = k < .985 && half > .02; if (!m.visible) return;
+    m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); m.scale.set(.034, d.length(), .034);
   });
   // body lines take over from the rungs, growing outward from the spine
-  const rv = outCubic(prog(t, ...TL.reveal)) * 2.6; bodyMat.uniforms.uReveal.value = rv; bodyMat.uniforms.uTime.value = t;
+  const rv = lerp(3.2, -3.6, sine(prog(t, ...TL.reveal))); bodyMat.uniforms.uReveal.value = rv; bodyMat.uniforms.uTime.value = t;
   const ringO = outCubic(prog(t, 7.2, 8.4)); rings.forEach(m => m.material.opacity = m.userData.o * ringO);
   const tapR = outExpo(prog(t, TL.tap[0], TL.tap[1] + .5)) * 1.9; bodyMat.uniforms.uTapR.value = tapR * (1 - prog(t, 11.9, 12.2));
 }
@@ -284,7 +288,7 @@ function render(t) {
     // three.js layer (DNA -> body), clipped by the card
     const irisR = sine(prog(t, ...TL.iris)) * 1150;
     if (t >= 3.3 && t < 12.95) {
-      updateCamera(t); updateDna(t); body.visible = t > 6.2 && halfW.length > 0; dna.visible = t < 8.3; tilt.visible = t < 8.3; strandMat.opacity = 1;
+      updateCamera(t); updateDna(t); body.visible = t > 6.2 && halfW.length > 0; dna.visible = t < 8.8; tilt.visible = t < 8.8; strandMat.opacity = 1;
       renderer.render(scene, camera); { const fa = outCubic(prog(t, 3.25, 3.95)), sc = lerp(.86, 1, fa), cx = 540, cy = 880; ctx.save(); ctx.globalAlpha = contentA * fa; ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy); ctx.drawImage(gl, 0, 0, W, H); ctx.restore(); }
     }
     // tap dot + ripples (screen space, so they stay crisp)
