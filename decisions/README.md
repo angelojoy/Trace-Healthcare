@@ -15,3 +15,4 @@ One short file per important decision. They show the thinking behind the design,
 | 0004 | Capture the process while working, not afterwards | 2026-11-25 | AI proposed, I approved |
 | 0005 | Solid white panels instead of glass | 2026-12-04 | me; AI proposed how |
 | 0006 | Tapping moves the spot; each spot has its own severity | 2026-12-04 | me; AI proposed options |
+- [0007](0007-several-spots-per-log-red-markers-on-a-body-in-the-log.md): several spots per log, red markers, a body in the log
