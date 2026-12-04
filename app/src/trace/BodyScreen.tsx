@@ -1,5 +1,5 @@
-import { lazy, Suspense, useRef, useState } from "react";
-import { ChevronLeft, X } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { ChevronLeft, X, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import { AREAS, hasWebGL, type Pick3D } from "./areas";
@@ -18,8 +18,9 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
   const [sel, setSel] = useState<Sel | null>(null);
   const [picking, setPicking] = useState(false);
 
-  const pickedAt = useRef(0);
-  const choose = (s: Sel) => { pickedAt.current = Date.now(); setSel(s); track("area_selected", { via: s.via }); };
+  // A tap while zoomed in moves the spot. It never zooms out. Only the "Zoom out" button does that.
+  const choose = (s: Sel) => { track(sel ? "spot_moved" : "area_selected", { via: s.via }); setSel(s); };
+  const zoomOut = () => { track("zoom_out"); setSel(null); };
   const fail = () => { setGl(false); setList(true); track("webgl_unavailable"); };
   const showList = list || !gl;
 
@@ -28,8 +29,9 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
       <header className="glass mx-3 mt-3 flex items-start justify-between gap-3 px-4 py-3">
         <div className="flex items-start gap-3">
           {sel ? (
-            <Button variant="outline" size="icon" aria-label="Back" className="size-11 rounded-sm" onClick={() => setSel(null)}>
-              <ChevronLeft className="size-5" />
+            <Button variant="outline" className="h-11 gap-2 rounded-sm px-3 font-mono text-xs tracking-widest uppercase" onClick={zoomOut}>
+              {sel.via === "3d" ? <ZoomOut className="size-5" aria-hidden="true" /> : <ChevronLeft className="size-5" aria-hidden="true" />}
+              {sel.via === "3d" ? "Zoom out" : "Back"}
             </Button>
           ) : onClose ? (
             <Button variant="outline" size="icon" aria-label="Close" className="size-11 rounded-sm" onClick={onClose}>
@@ -38,14 +40,13 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
           ) : null}
           <div>
             <h1 className="font-mono text-sm tracking-widest uppercase">{sel ? sel.area : "Tap to log"}</h1>
-            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? "Add a note" : showList ? "Choose an area" : "Drag to turn"}</p>
+            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : showList ? "Choose an area" : "Drag to turn"}</p>
           </div>
         </div>
-        <span className="font-mono text-xs tracking-widest text-highlight">{sel ? "02" : "01"} / 03</span>
+        <span className="shrink-0 font-mono text-xs tracking-widest whitespace-nowrap text-highlight">{sel ? "02" : "01"} / 03</span>
       </header>
 
-      {/* While zoomed in, tapping anywhere outside the note panel zooms back out. The short delay stops the tap that zoomed in from also zooming out. */}
-      <div className="glass relative mx-3 my-3 min-h-0 flex-1 overflow-hidden" onClick={() => { if (sel && Date.now() - pickedAt.current > 500) setSel(null); }}>
+      <div className="glass relative mx-3 my-3 min-h-0 flex-1 overflow-hidden">
         {showList ? (
           <ul className="grid grid-cols-2 gap-3 p-5">
             {AREAS.map((a) => (
@@ -61,7 +62,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
             <HologramCanvas
               view={view}
               focus={sel?.pick ? { point: sel.pick.point, normal: sel.pick.normal } : null}
-              onPick={(p) => !sel && choose({ area: p.area, via: "3d", pick: p })}
+              onPick={(p) => choose({ area: p.area, via: "3d", pick: p })}
               onFail={fail}
             />
           </Suspense>

@@ -17,6 +17,7 @@ Find out whether people can log a symptom quickly from the hologram, and whether
 |---|---|
 | Did they start? | `app_open` |
 | Did the hologram work? | `area_selected` (via 3d/list), `webgl_unavailable` |
+| Did they change their mind? | `spot_moved` (a tap while zoomed in moved the spot), `zoom_out` (the Zoom out button). No area is sent. |
 | Did they add detail? | `note_added` (length only), `voice_used` |
 | Did they finish? | `severity_set`, `log_saved` |
 | Did it help? | `feedback_ease` (1-5), `feedback_use` (1-5), `feedback_comment` (optional text, asks people not to include health details) |
