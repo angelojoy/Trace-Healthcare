@@ -26,7 +26,7 @@ const TL = {
   hook: [0.35, 1.7],                 // caption 1 in, out
   heroMove: [2.0, 2.6], squash: [2.35, 2.62], grow: [2.55, 3.5],
   cap2: [3.7, 5.55], cap3: [6.55, 8.7], cap4: [9.35, 11.75], cap5: [12.55, 14.3], cap6: [15.4, 17.05],
-  spinEase: [5.4, 7.0], untilt: [5.7, 7.3], straighten: [5.9, 7.4], rungs: [6.3, 7.7], reveal: [6.7, 8.45], rungFade: [8.0, 8.7],
+  spinEase: [99, 100], untilt: [99, 100], straighten: [99, 100], rungs: [99, 100], reveal: [6.2, 7.7], rungFade: [99, 100], dnaOut: [5.45, 6.15], cut: 6.2,
   tap: [8.6, 9.4], dolly: [9.0, 11.5], panelIn: [10.1, 10.8], type: [10.9, 11.9],
   iris: [12.0, 12.95], ballIn: [12.5, 13.2], sev: [13.1, 14.4],
   toList: [14.5, 15.4], rows: [14.9, 15.7], search: [15.8, 16.5], filter: [16.6, 17.1],
@@ -164,11 +164,11 @@ void main(){
     tap = (ring + mer + halo) * fall; }
   vec3 col = mix(uColor, uTapColor, clamp(tap, 0.0, 1.0));
   float a = clamp(0.07 + f * 0.6 + lines * 0.8 + sweep * 0.25 + tap, 0.0, 1.0);
-  float allowed = 0.05 + max(vW.y - uReveal, 0.0) * 1.1;
+  float allowed = 4.0 + max(vW.y - uReveal, 0.0);
   float mx = 1.0 - smoothstep(allowed - 0.25, allowed, abs(vW.x));
   float my = smoothstep(uReveal - 0.45, uReveal, vW.y);
-  float edge = exp(-pow((vW.y - uReveal) * 12.0, 2.0)) * (1.0 - smoothstep(0.0, 0.5, abs(vW.x)));
-  col = mix(col, vec3(1.0, 0.62, 0.12), clamp(edge * 0.85, 0.0, 1.0));
+  float edge = exp(-pow((vW.y - uReveal) * 12.0, 2.0)) * (1.0 - smoothstep(0.6, 2.4, abs(vW.x)));
+  col = mix(col, vec3(1.0, 0.62, 0.12), clamp(edge * 0.8, 0.0, 1.0));
   a = clamp(a * mx * my + edge * 0.55, 0.0, 1.0) * uFade;
   gl_FragColor = vec4(col, a); }`;
 const bodyMat = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color('#1565c0') }, uTapColor: { value: new THREE.Color('#f57c00') }, uTap: { value: new THREE.Vector3() }, uTapT: { value: new THREE.Vector3(1, 0, 0) }, uTapR: { value: 0 }, uReveal: { value: 0 }, uFade: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, transparent: true, depthWrite: false });
@@ -188,8 +188,8 @@ async function loadBody() {
 
 // camera: ONE continuous move. Distance only ever shrinks, azimuth only ever drifts one way and arrives, elevation only rises.
 const camD = curve([[0, 16.5], [3, 16], [5.8, 15.2], [9.0, 13.6], [11.4, 5.4], [14, 5.2], [20, 5.1]]);
-const camAz = curve([[0, -.5], [3, -.45], [9.4, 0], [20, 0]]);
-const camEl = curve([[0, -.12], [3, -.12], [9.4, .02], [20, .02]]);
+const camAz = t => t < TL.cut ? -.45 : -1.3 * (1 - outCubic(prog(t, TL.cut, 9.0)));
+const camEl0 = curve([[0, -.12], [3, -.12], [6.2, -.1]]), camEl = t => t < TL.cut ? camEl0(t) : .02 + .2 * (1 - outCubic(prog(t, TL.cut, 9.0)));
 const camTy = curve([[0, 0], [8.8, 0], [11.4, 0], [20, 0]]);
 function updateCamera(t) {
   const ty = 0 + (t > 8.8 ? (tapPoint.y - .5) * inOutCubic(prog(t, 8.8, 11.4)) : 0), D = camD(t), az = camAz(t), el = camEl(t);
@@ -209,8 +209,8 @@ function updateDna(t) {
     m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); m.scale.set(.034, d.length(), .034);
   });
   // body lines take over from the rungs, growing outward from the spine
-  const rv = lerp(3.2, -3.6, sine(prog(t, ...TL.reveal))); bodyMat.uniforms.uReveal.value = rv; bodyMat.uniforms.uTime.value = t;
-  const ringO = outCubic(prog(t, 7.2, 8.4)); rings.forEach(m => m.material.opacity = m.userData.o * ringO);
+  const rp = prog(t, ...TL.reveal), rv = lerp(2.5, -3.6, .55 * rp + .45 * sine(rp)); bodyMat.uniforms.uReveal.value = rv; bodyMat.uniforms.uTime.value = t;
+  const ringO = outCubic(prog(t, TL.cut + .2, TL.cut + 1.2)); rings.forEach(m => m.material.opacity = m.userData.o * ringO);
   const tapR = outExpo(prog(t, TL.tap[0], TL.tap[1] + .5)) * 1.9; bodyMat.uniforms.uTapR.value = tapR * (1 - prog(t, 11.9, 12.2));
 }
 // screen position of a world point
@@ -288,8 +288,10 @@ function render(t) {
     // three.js layer (DNA -> body), clipped by the card
     const irisR = sine(prog(t, ...TL.iris)) * 1150;
     if (t >= 3.3 && t < 12.95) {
-      updateCamera(t); updateDna(t); body.visible = t > 6.2 && halfW.length > 0; dna.visible = t < 8.8; tilt.visible = t < 8.8; strandMat.opacity = 1;
-      renderer.render(scene, camera); { const fa = outCubic(prog(t, 3.25, 3.95)), sc = lerp(.86, 1, fa), cx = 540, cy = 880; ctx.save(); ctx.globalAlpha = contentA * fa; ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy); ctx.drawImage(gl, 0, 0, W, H); ctx.restore(); }
+      updateCamera(t); updateDna(t); body.visible = t >= TL.cut && halfW.length > 0; dna.visible = t < TL.cut; tilt.visible = t < TL.cut; strandMat.opacity = 1;
+      renderer.render(scene, camera); { const inB = t >= TL.cut, dOut = outCubic(prog(t, ...TL.dnaOut)), dIn = outCubic(prog(t, 3.25, 3.95)), bIn = prog(t, TL.cut, TL.cut + 1.2);
+        const fa = inB ? 1 : dIn * (1 - dOut), sc = inB ? lerp(.9, 1, outExpo(bIn)) : lerp(.86, 1, dIn) * lerp(1, .94, dOut), bl = inB ? (1 - outCubic(prog(t, TL.cut, TL.cut + .7))) * 12 : dOut * 14, cx = 540, cy = 880;
+        ctx.save(); ctx.globalAlpha = contentA * fa; ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy); withBlur(bl, () => ctx.drawImage(gl, 0, 0, W, H)); ctx.restore(); }
     }
     // tap dot + ripples (screen space, so they stay crisp)
     if (t > TL.tap[0] && t < 12.95) {
