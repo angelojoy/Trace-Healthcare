@@ -70,7 +70,7 @@ export function BrowseScreen({ entries, query, onQuery, onOpen }: Props) {
           )}
         </div>
         {q && (
-          <p className={cap} aria-live="polite">
+          <p className={cap + " w-fit bg-white px-2 py-1"} aria-live="polite">
             {shown.length} {shown.length === 1 ? "result" : "results"}
             {oldest ? ` · first ${relativeDay(oldest.createdAt)}` : ""}
           </p>
@@ -79,13 +79,13 @@ export function BrowseScreen({ entries, query, onQuery, onOpen }: Props) {
 
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-2 pb-32">
         {entries.length === 0 ? (
-          <p className="max-w-[32ch] text-muted-foreground">Nothing to browse yet. Log a symptom and it will show up here.</p>
+          <p className="glass max-w-[32ch] p-5 text-muted-foreground">Nothing to browse yet. Log a symptom and it will show up here.</p>
         ) : shown.length === 0 ? (
-          <p className="max-w-[34ch] text-muted-foreground">No matches for “{q}”. Try a symptom, a doctor's name, or a word like “severe”.</p>
+          <p className="glass max-w-[34ch] p-5 text-muted-foreground">No matches for “{q}”. Try a symptom, a doctor's name, or a word like “severe”.</p>
         ) : (
           groups.map((g) => (
             <section key={g.label} aria-label={g.label} className="flex flex-col gap-3">
-              <h2 className={cap}>{g.label}</h2>
+              <h2 className={cap + " w-fit bg-white px-2 py-1"}>{g.label}</h2>
               <ul className="flex flex-col gap-3">
                 {g.items.map((e) => {
                   const files = counts[e.id] ?? 0;

@@ -37,7 +37,7 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen }: Props) {
         </header>
 
         {saved && (
-          <p role="status" className="rounded-2xl border border-highlight bg-white/50 px-4 py-3 font-mono text-xs tracking-widest text-highlight uppercase backdrop-blur-md">
+          <p role="status" className="rounded-2xl border border-highlight bg-white px-4 py-3 font-mono text-xs tracking-widest text-highlight uppercase">
             Log saved
           </p>
         )}
@@ -69,7 +69,7 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen }: Props) {
               <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>All logs</p><p className="text-2xl font-light">{entries.length}</p></div>
             </div>
 
-            <section aria-label="Recent" className="flex flex-col gap-3">
+            <section aria-label="Recent" className="glass flex flex-col gap-3 p-5">
               <h2 className={cap}>Recent</h2>
               <ul className="flex flex-col gap-3">
                 {entries.slice(0, 5).map((e) => (

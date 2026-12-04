@@ -16,3 +16,4 @@ One short file per important decision. They show the thinking behind the design,
 | 0005 | Solid white panels instead of glass | 2026-12-04 | me; AI proposed how |
 | 0006 | Tapping moves the spot; each spot has its own severity | 2026-12-04 | me; AI proposed options |
 | 0007 | Several spots per log, red markers, a body in the log | 2026-12-04 | me; AI proposed the build |
+| 0008 | White behind all text; enlargeable body in the log | 2026-12-04 | me; AI proposed the build |
