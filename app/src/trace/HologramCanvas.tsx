@@ -1,7 +1,9 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ElementRef } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
+import { Button } from "@/components/ui/button";
 import * as THREE from "three";
+import { Minus, Plus } from "lucide-react";
 import type { Pick3D } from "./areas";
 
 export type BodyView = "female" | "male" | "neutral";
@@ -74,6 +76,8 @@ void main(){
   gl_FragColor = vec4(col, a);
 }`;
 
+const MIN_DIST = 1.2;
+const MAX_DIST = 9;
 const HOME_POS = new THREE.Vector3(0, 0.2, 7.8);
 const HOME_TARGET = new THREE.Vector3(0, 0, 0);
 const FOCUS_OFFSET = new THREE.Vector3(0, -0.4, 0);
@@ -93,7 +97,8 @@ function Rig({ focus, controls }: { focus: Focus | null; controls: React.RefObje
     camera.position.lerp(cp, k);
     c.target.lerp(tp, k);
     c.update();
-    if (!focus && camera.position.distanceTo(cp) < 0.01 && c.target.distanceTo(tp) < 0.01) animating.current = false;
+    // Stop once there, so pinch and the +/- buttons are not pulled back.
+    if (camera.position.distanceTo(cp) < 0.01 && c.target.distanceTo(tp) < 0.01) animating.current = false;
   });
   return null;
 }
@@ -184,19 +189,31 @@ type Props = {
 
 export default function HologramCanvas({ view = "neutral", focus, onPick, onFail, markers = [], still = false }: Props) {
   const controls = useRef<Controls>(null);
+  const cam = useRef<THREE.Camera | null>(null);
+  // Same effect as a pinch, for people who can't or don't want to use two fingers.
+  const zoomBy = (f: number) => {
+    const c = controls.current, camera = cam.current;
+    if (!c || !camera) return;
+    const d = camera.position.clone().sub(c.target);
+    d.setLength(THREE.MathUtils.clamp(d.length() * f, MIN_DIST, MAX_DIST));
+    camera.position.copy(c.target).add(d);
+    c.update();
+  };
   const [auto, setAuto] = useState(true);
   // Leaving the screen disposes the GL context on purpose; only a loss while visible counts as a failure.
   const alive = useRef(true);
   useLayoutEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   return (
+    <div className="relative size-full">
     <Canvas
       dpr={[1, 2]}
       camera={{ position: HOME_POS.toArray(), fov: 38 }}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, camera }) => {
+        cam.current = camera;
         gl.domElement.addEventListener("webglcontextlost", (ev) => { ev.preventDefault(); if (alive.current) onFail(); });
       }}
-      aria-label="3D body. Drag to turn, tap a spot to log a symptom."
+      aria-label="3D body. Drag to turn, pinch to zoom, tap a spot to log a symptom."
     >
       <Suspense fallback={null}>
         <Body view={view} focus={focus} onPick={still ? () => {} : onPick} />
@@ -211,9 +228,11 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
       <OrbitControls
         ref={controls}
         makeDefault
-        enabled={!focus}
+        enableRotate={!focus}
         enablePan={false}
-        enableZoom={false}
+        enableZoom
+        minDistance={MIN_DIST}
+        maxDistance={MAX_DIST}
         enableDamping
         minPolarAngle={1.0}
         maxPolarAngle={2.1}
@@ -223,6 +242,11 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
       />
       <Rig focus={focus} controls={controls} />
     </Canvas>
+    <div className="absolute top-2 right-2 flex flex-col gap-2">
+      <Button type="button" variant="outline" size="icon" aria-label="Move closer" className="size-11 rounded-sm bg-white" onClick={() => zoomBy(0.75)}><Plus className="size-5" /></Button>
+      <Button type="button" variant="outline" size="icon" aria-label="Move away" className="size-11 rounded-sm bg-white" onClick={() => zoomBy(1.33)}><Minus className="size-5" /></Button>
+    </div>
+    </div>
   );
 }
 
