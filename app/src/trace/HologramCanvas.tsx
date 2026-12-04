@@ -185,9 +185,11 @@ type Props = {
   markers?: Focus[];
   /** Show only: no tapping, no auto-turn. The person can still drag to turn it. */
   still?: boolean;
+  /** Show the +/- zoom buttons (default yes). */
+  buttons?: boolean;
 };
 
-export default function HologramCanvas({ view = "neutral", focus, onPick, onFail, markers = [], still = false }: Props) {
+export default function HologramCanvas({ view = "neutral", focus, onPick, onFail, markers = [], still = false, buttons = true }: Props) {
   const controls = useRef<Controls>(null);
   const cam = useRef<THREE.Camera | null>(null);
   // Same effect as a pinch, for people who can't or don't want to use two fingers.
@@ -223,7 +225,7 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
         <mesh position={focus.point}><sphereGeometry args={[0.018, 12, 12]} /><meshBasicMaterial color={RED} /></mesh>
       )}
       {markers.map((m, i) => (
-        <mesh key={i} position={m.point}><sphereGeometry args={[0.026, 14, 14]} /><meshBasicMaterial color={RED} /></mesh>
+        <mesh key={i} position={m.point}><sphereGeometry args={[buttons ? 0.026 : 0.05, 14, 14]} /><meshBasicMaterial color={RED} /></mesh>
       ))}
       <OrbitControls
         ref={controls}
@@ -242,10 +244,10 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
       />
       <Rig focus={focus} controls={controls} />
     </Canvas>
-    <div className="absolute top-2 right-2 flex flex-col gap-2">
+    {buttons && <div className="absolute top-2 right-2 flex flex-col gap-2">
       <Button type="button" variant="outline" size="icon" aria-label="Move closer" className="size-11 rounded-sm bg-white" onClick={() => zoomBy(0.75)}><Plus className="size-5" /></Button>
       <Button type="button" variant="outline" size="icon" aria-label="Move away" className="size-11 rounded-sm bg-white" onClick={() => zoomBy(1.33)}><Minus className="size-5" /></Button>
-    </div>
+    </div>}
     </div>
   );
 }

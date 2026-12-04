@@ -93,8 +93,8 @@ export function SharePack({ entry, name, onBack }: Props) {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 pb-8">
-        <section aria-label="What to include" className="flex flex-col">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pt-3 pb-8">
+        <section aria-label="What to include" className="glass flex flex-col p-5">
           <p className={cap}>Included</p>
           <Row id="inc-details" label="Visit details" detail="Always included: date, GP, symptom area, severity" checked locked onChange={() => {}} />
           {name && <Row id="inc-name" label="Your name" detail={name} checked={opts.includeName} onChange={(v) => setOpts({ ...opts, includeName: v })} />}
@@ -109,9 +109,8 @@ export function SharePack({ entry, name, onBack }: Props) {
           )}
         </section>
 
-        <p className="text-sm text-muted-foreground">Nothing is sent until you choose where. The PDF is made on this phone.</p>
-
-        <div className="flex flex-col gap-3">
+        <div className="glass flex flex-col gap-3 p-5">
+          <p className="text-sm text-muted-foreground">Nothing is sent until you choose where. The PDF is made on this phone.</p>
           {canShareFiles && (
             <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{busy ? "Making PDF" : "Share"}</Button>
           )}

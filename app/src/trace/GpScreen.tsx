@@ -89,7 +89,7 @@ export function GpScreen() {
         )}
 
         {data && !here && (
-          <section aria-label="Location" className="flex flex-col gap-3 rounded-2xl border border-line bg-white/50 p-4">
+          <section aria-label="Location" className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4">
             <p className={cap}>Nearest first</p>
             {loc === "denied" || perm === "denied" ? (
               <>
@@ -128,11 +128,11 @@ export function GpScreen() {
             )}
           </section>
         )}
-        {data && here && <p className={cap} aria-live="polite">Nearest first</p>}
+        {data && here && <p className={cap + " w-fit bg-white px-2 py-1"} aria-live="polite">Nearest first</p>}
       </div>
 
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 pt-2 pb-32">
-        {data === undefined && <p className="text-muted-foreground">Loading practices…</p>}
+        {data === undefined && <p className="glass p-5 text-muted-foreground">Loading practices…</p>}
 
         {data === null && (
           <section className="bracket flex flex-col gap-3 px-5 py-6">
@@ -141,11 +141,11 @@ export function GpScreen() {
           </section>
         )}
 
-        {data && rows.length === 0 && <p className="max-w-[34ch] text-muted-foreground">No practices match “{q}”. Try a town or part of a name.</p>}
+        {data && rows.length === 0 && <p className="glass max-w-[34ch] p-5 text-muted-foreground">No practices match “{q}”. Try a town or part of a name.</p>}
 
         {data && rows.length > 0 && (
           <>
-            {q && <p className={cap} aria-live="polite">{rows.length} {rows.length === 1 ? "practice" : "practices"}</p>}
+            {q && <p className={cap + " w-fit bg-white px-2 py-1"} aria-live="polite">{rows.length} {rows.length === 1 ? "practice" : "practices"}</p>}
             <ul className="flex flex-col gap-3">
               {rows.slice(0, limit).map(({ g, km }) => (
                 <li key={g.id} className="bracket flex flex-col gap-2 px-4 py-3">
@@ -177,7 +177,7 @@ export function GpScreen() {
         )}
 
         {data && (
-          <footer className="pt-2 text-xs text-muted-foreground">
+          <footer className="w-fit bg-white px-2 py-1 text-xs text-muted-foreground">
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline underline-offset-4">© OpenStreetMap contributors</a>
           </footer>
         )}

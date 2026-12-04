@@ -4,10 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { SeverityBall } from "./SquareField";
 
-type Props = { areas: string[]; onBack: () => void; onClose: () => void; onNext: (levels: number[]) => void };
+type Props = { areas: string[]; initial?: number[]; onBack: () => void; onClose: () => void; onNext: (levels: number[]) => void };
 
-export function SeverityScreen({ areas, onBack, onClose, onNext }: Props) {
-  const [levels, setLevels] = useState<number[]>(() => areas.map(() => 5));
+export function SeverityScreen({ areas, initial, onBack, onClose, onNext }: Props) {
+  const [levels, setLevels] = useState<number[]>(() => areas.map((_, i) => initial?.[i] ?? 5));
   const many = areas.length > 1;
   const set = (i: number, v: number) => setLevels(levels.map((x, j) => (j === i ? v : x)));
   return (

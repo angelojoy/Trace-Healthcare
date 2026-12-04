@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { deleteEntry, loadEntries, restoreEntry, saveEntry, type Entry, type Spot } from "@/lib/entries";
+import { deleteEntry, loadEntries, restoreEntry, saveEntry, spotsOf, updateEntry, type Entry, type Spot } from "@/lib/entries";
 import { purgeOrphans, removeFilesFor } from "@/lib/files";
 import { Button } from "@/components/ui/button";
 import { loadProfile, saveProfile, type Profile } from "@/lib/profile";
@@ -18,7 +18,7 @@ import { PixelBackground } from "./SquareField";
 import { WelcomeScreen } from "./WelcomeScreen";
 
 type Draft = { spots: Sel[]; note: string };
-type Step = { name: "welcome" } | { name: "profile" } | { name: "body" } | { name: "severity"; draft: Draft } | { name: "home" } | { name: "entry"; id: string } | { name: "share"; id: string };
+type Step = { name: "welcome" } | { name: "profile" } | { name: "body" } | { name: "severity"; draft: Draft } | { name: "editBody"; id: string } | { name: "editSeverity"; id: string; draft: Draft } | { name: "home" } | { name: "entry"; id: string } | { name: "share"; id: string };
 
 export function TraceApp() {
   const [profile, setProfile] = useState<Profile | null>(() => loadProfile());
@@ -108,9 +108,44 @@ export function TraceApp() {
         />
       )}
 
+      {step.name === "editBody" && (() => {
+        const entry = entries.find((e) => e.id === step.id);
+        if (!entry) return null;
+        const spots: Sel[] = spotsOf(entry).map((x) => ({
+          area: x.area, via: x.point && x.normal ? "3d" : "list", severity: x.severity,
+          pick: x.point && x.normal ? { area: x.area, point: x.point, normal: x.normal, x: 0, y: 0 } : undefined,
+        }));
+        return (
+          <BodyScreen
+            view={entry.body ?? profile?.body ?? "neutral"}
+            onViewChange={() => {}}
+            initial={{ spots, note: entry.note }}
+            onClose={() => setStep({ name: "entry", id: entry.id })}
+            onDone={(draft) => setStep({ name: "editSeverity", id: entry.id, draft })}
+          />
+        );
+      })()}
+
+      {step.name === "editSeverity" && (
+        <SeverityScreen
+          areas={step.draft.spots.map((x) => x.area)}
+          initial={step.draft.spots.map((x) => x.severity ?? 5)}
+          onBack={() => setStep({ name: "editBody", id: step.id })}
+          onClose={() => setStep({ name: "entry", id: step.id })}
+          onNext={(levels) => {
+            const d = step.draft;
+            const spots: Spot[] = d.spots.map((x, i) => ({ area: x.area, severity: levels[i], point: x.pick?.point, normal: x.pick?.normal }));
+            updateEntry(step.id, { spots, area: spots.map((x) => x.area).join(" · "), severity: Math.max(...levels), note: d.note });
+            track("spots_edited", { spots: spots.length });
+            setEntries(loadEntries());
+            setStep({ name: "entry", id: step.id });
+          }}
+        />
+      )}
+
       {step.name === "entry" && (() => {
         const entry = entries.find((e) => e.id === step.id);
-        return entry ? <EntryScreen entry={entry} onBack={() => { setEntries(loadEntries()); setStep({ name: "home" }); }} onShare={() => { setEntries(loadEntries()); setStep({ name: "share", id: entry.id }); }} onDelete={() => removeEntry(entry)} /> : null;
+        return entry ? <EntryScreen entry={entry} onBack={() => { setEntries(loadEntries()); setStep({ name: "home" }); }} onShare={() => { setEntries(loadEntries()); setStep({ name: "share", id: entry.id }); }} onEditSpots={() => { setEntries(loadEntries()); setStep({ name: "editBody", id: entry.id }); }} onDelete={() => removeEntry(entry)} /> : null;
       })()}
 
       {step.name === "share" && (() => {

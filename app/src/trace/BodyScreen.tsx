@@ -9,17 +9,17 @@ import { NoteSheet } from "./NoteSheet";
 
 const HologramCanvas = lazy(() => import("./HologramCanvas"));
 
-export type Sel = { area: string; via: "3d" | "list"; pick?: Pick3D };
-type Props = { onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { spots: Sel[]; note: string }) => void };
+export type Sel = { area: string; via: "3d" | "list"; pick?: Pick3D; /** Kept when editing a saved log. */ severity?: number };
+type Props = { initial?: { spots: Sel[]; note: string }; onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { spots: Sel[]; note: string }) => void };
 
-export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
+export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Props) {
   const [gl, setGl] = useState(() => hasWebGL());
   const [list, setList] = useState(false);
   const [sel, setSel] = useState<Sel | null>(null);
   const [picking, setPicking] = useState(false);
   // Spots already added to this log (the current `sel` is added when the person adds another or goes on).
-  const [spots, setSpots] = useState<Sel[]>([]);
-  const [note, setNote] = useState("");
+  const [spots, setSpots] = useState<Sel[]>(initial?.spots ?? []);
+  const [note, setNote] = useState(initial?.note ?? "");
   const addAnother = () => { if (!sel) return; track("spot_added", { count: spots.length + 2 }); setSpots([...spots, sel]); setSel(null); };
   const finish = (n: string) => onDone({ spots: sel ? [...spots, sel] : spots, note: n });
 
