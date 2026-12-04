@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { deleteEntry, loadEntries, restoreEntry, saveEntry, type Entry } from "@/lib/entries";
+import { deleteEntry, loadEntries, restoreEntry, saveEntry, type Entry, type Spot } from "@/lib/entries";
 import { purgeOrphans, removeFilesFor } from "@/lib/files";
 import { Button } from "@/components/ui/button";
 import { loadProfile, saveProfile, type Profile } from "@/lib/profile";
-import { BodyScreen } from "./BodyScreen";
+import { BodyScreen, type Sel } from "./BodyScreen";
 import { BottomNav, type Tab } from "./BottomNav";
 import { BrowseScreen } from "./BrowseScreen";
 import type { BodyView } from "./HologramCanvas";
@@ -17,7 +17,7 @@ import { SummaryScreen } from "./SummaryScreen";
 import { PixelBackground } from "./SquareField";
 import { WelcomeScreen } from "./WelcomeScreen";
 
-type Draft = { area: string; note: string; via: "3d" | "list" };
+type Draft = { spots: Sel[]; note: string };
 type Step = { name: "welcome" } | { name: "profile" } | { name: "body" } | { name: "severity"; draft: Draft } | { name: "home" } | { name: "entry"; id: string } | { name: "share"; id: string };
 
 export function TraceApp() {
@@ -89,13 +89,18 @@ export function TraceApp() {
         <SeverityScreen
           onBack={() => setStep({ name: "body" })}
           onClose={() => setStep({ name: "home" })}
-          onNext={(severity) => {
+          areas={step.draft.spots.map((x) => x.area)}
+          onNext={(levels) => {
             const d = step.draft;
-            const entry: Entry = { id: crypto.randomUUID(), area: d.area, note: d.note, severity, createdAt: new Date().toISOString(), scale: 10 };
+            const spots: Spot[] = d.spots.map((x, i) => ({ area: x.area, severity: levels[i], point: x.pick?.point, normal: x.pick?.normal }));
+            const entry: Entry = {
+              id: crypto.randomUUID(), area: spots.map((x) => x.area).join(" · "), note: d.note, severity: Math.max(...levels),
+              createdAt: new Date().toISOString(), scale: 10, spots, body: profile?.body ?? "neutral",
+            };
             saveEntry(entry);
             setEntries(loadEntries());
             track("severity_set");
-            track("log_saved", { has_note: !!d.note, via: d.via });
+            track("log_saved", { has_note: !!d.note, via: d.spots[0].via, spots: spots.length });
             setTab("summary");
             setSaved(true);
             setStep({ name: "home" });

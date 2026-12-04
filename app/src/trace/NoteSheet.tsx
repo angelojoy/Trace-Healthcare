@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Mic } from "lucide-react";
+import { Mic, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics";
@@ -17,10 +17,19 @@ const SR = (() => {
 
 const label = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 
-type Props = { area: string; onSubmit: (note: string) => void; onSkip: () => void };
+type Props = {
+  area: string;
+  note: string;
+  onNote: (n: string) => void;
+  /** Spots already added in this log. */
+  others: string[];
+  onRemoveOther: (i: number) => void;
+  onAddAnother: () => void;
+  onSubmit: (note: string) => void;
+  onSkip: () => void;
+};
 
-export function NoteSheet({ area, onSubmit, onSkip }: Props) {
-  const [note, setNote] = useState("");
+export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit, onSkip }: Props) {
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
   const today = new Date().toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" });
@@ -57,6 +66,16 @@ export function NoteSheet({ area, onSubmit, onSkip }: Props) {
         <div><p className={label}>Area</p><p className="text-lg font-light">{area}</p></div>
         <div><p className={label}>When</p><p className="text-lg font-light">Today, {today}</p></div>
       </div>
+      {others.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="Other spots in this log">
+          {others.map((o, i) => (
+            <li key={i} className="flex items-center gap-1 border border-line pl-3 font-mono text-xs tracking-widest uppercase">
+              <span aria-hidden="true" className="size-2 rounded-full bg-[#d32f2f]" />{o}
+              <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${o}`} className="size-11" onClick={() => onRemoveOther(i)}><X className="size-4" /></Button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="flex flex-col gap-2">
         <label htmlFor="note" className={label}>Note (optional)</label>
         <div className="flex items-start gap-2">
@@ -74,6 +93,9 @@ export function NoteSheet({ area, onSubmit, onSkip }: Props) {
         </div>
         {listening && <p className="font-mono text-[11px] tracking-widest text-highlight uppercase" aria-live="polite">Listening</p>}
       </div>
+      <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { rec.current?.stop(); onAddAnother(); }}>
+        <Plus className="size-4" aria-hidden="true" />Add another spot
+      </Button>
       {note.trim() && (
         <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => { rec.current?.stop(); track("note_added", { length: note.trim().length }); onSubmit(note.trim()); }}>
           Next

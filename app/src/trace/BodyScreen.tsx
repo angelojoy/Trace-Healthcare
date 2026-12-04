@@ -9,14 +9,19 @@ import { NoteSheet } from "./NoteSheet";
 
 const HologramCanvas = lazy(() => import("./HologramCanvas"));
 
-type Sel = { area: string; via: "3d" | "list"; pick?: Pick3D };
-type Props = { onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { area: string; note: string; via: "3d" | "list" }) => void };
+export type Sel = { area: string; via: "3d" | "list"; pick?: Pick3D };
+type Props = { onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { spots: Sel[]; note: string }) => void };
 
 export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
   const [gl, setGl] = useState(() => hasWebGL());
   const [list, setList] = useState(false);
   const [sel, setSel] = useState<Sel | null>(null);
   const [picking, setPicking] = useState(false);
+  // Spots already added to this log (the current `sel` is added when the person adds another or goes on).
+  const [spots, setSpots] = useState<Sel[]>([]);
+  const [note, setNote] = useState("");
+  const addAnother = () => { if (!sel) return; track("spot_added", { count: spots.length + 2 }); setSpots([...spots, sel]); setSel(null); };
+  const finish = (n: string) => onDone({ spots: sel ? [...spots, sel] : spots, note: n });
 
   // A tap while zoomed in moves the spot. It never zooms out. Only the "Zoom out" button does that.
   const choose = (s: Sel) => { track(sel ? "spot_moved" : "area_selected", { via: s.via }); setSel(s); };
@@ -40,7 +45,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
           ) : null}
           <div>
             <h1 className="font-mono text-sm tracking-widest uppercase">{sel ? sel.area : "Tap to log"}</h1>
-            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : showList ? "Choose an area" : "Drag to turn"}</p>
+            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : "Drag to turn"}</p>
           </div>
         </div>
         <span className="shrink-0 font-mono text-xs tracking-widest whitespace-nowrap text-highlight">{sel ? "02" : "01"} / 03</span>
@@ -61,6 +66,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
           <Suspense fallback={<p className="p-5 font-mono text-xs tracking-widest text-muted-foreground uppercase">Loading body</p>}>
             <HologramCanvas
               view={view}
+              markers={spots.flatMap((x) => (x.pick ? [{ point: x.pick.point, normal: x.pick.normal }] : []))}
               focus={sel?.pick ? { point: sel.pick.point, normal: sel.pick.normal } : null}
               onPick={(p) => choose({ area: p.area, via: "3d", pick: p })}
               onFail={fail}
@@ -70,11 +76,30 @@ export function BodyScreen({ view, onViewChange, onDone, onClose }: Props) {
         {sel && (
           <NoteSheet
             area={sel.area}
-            onSubmit={(note) => onDone({ area: sel.area, note, via: sel.via })}
-            onSkip={() => onDone({ area: sel.area, note: "", via: sel.via })}
+            note={note}
+            onNote={setNote}
+            others={spots.map((x) => x.area)}
+            onRemoveOther={(i) => setSpots(spots.filter((_, j) => j !== i))}
+            onAddAnother={addAnother}
+            onSubmit={finish}
+            onSkip={() => finish("")}
           />
         )}
       </div>
+
+      {!sel && spots.length > 0 && (
+        <div className="flex flex-col gap-2 px-5 pb-4">
+          <ul className="flex flex-wrap justify-center gap-2" aria-label="Spots in this log">
+            {spots.map((x, i) => (
+              <li key={i} className="flex items-center gap-1 border border-line bg-white pl-3 font-mono text-xs tracking-widest uppercase">
+                <span aria-hidden="true" className="size-2 rounded-full bg-[#d32f2f]" />{x.area}
+                <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${x.area}`} className="size-11" onClick={() => setSpots(spots.filter((_, j) => j !== i))}><X className="size-4" /></Button>
+              </li>
+            ))}
+          </ul>
+          <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => finish(note.trim())}>Continue</Button>
+        </div>
+      )}
 
       {!sel && gl && (
         <footer className="flex flex-col items-center gap-1 px-5 pt-2 pb-4">

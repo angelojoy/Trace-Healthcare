@@ -1,17 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, FileText, Share2, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics";
-import { knownGps, updateEntry, type Entry } from "@/lib/entries";
+import { knownGps, spotsOf, updateEntry, type Entry } from "@/lib/entries";
+import { hasWebGL } from "./areas";
 import { addFile, listFiles, removeFile, type FileRec } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import { relativeDay, severityTone } from "./dates";
 
+const HologramCanvas = lazy(() => import("./HologramCanvas"));
 const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
 const tone = { mild: "bg-severity-mild", moderate: "bg-severity-moderate", severe: "bg-severity-severe" } as const;
+
+function WhereMarked({ entry }: { entry: Entry }) {
+  const spots = spotsOf(entry);
+  const markers = spots.flatMap((x) => (x.point && x.normal ? [{ point: x.point, normal: x.normal }] : []));
+  const [gl, setGl] = useState(() => hasWebGL());
+  return (
+    <section className="flex flex-col gap-3" aria-label="Where you marked">
+      <p className={cap}>Where you marked</p>
+      {markers.length > 0 && gl && (
+        <div className="relative h-72 overflow-hidden border border-line bg-white">
+          <Suspense fallback={null}>
+            <HologramCanvas view={entry.body ?? "neutral"} focus={null} markers={markers} still onPick={() => {}} onFail={() => setGl(false)} />
+          </Suspense>
+          <p className="pointer-events-none absolute bottom-2 left-3 font-mono text-[11px] tracking-widest text-muted-foreground uppercase">Drag to turn</p>
+        </div>
+      )}
+      <ul className="flex flex-col gap-2">
+        {spots.map((x, i) => (
+          <li key={i} className="flex items-center gap-3 border border-line px-4 py-3">
+            <span aria-hidden="true" className={cn("size-3 rounded-full", x.point ? "bg-[#d32f2f]" : "border border-line")} />
+            <span className="text-lg font-light">{x.area}</span>
+            <span className="ml-auto font-mono text-xs tracking-widest uppercase">{x.severity}/10</span>
+          </li>
+        ))}
+      </ul>
+      {markers.length === 0 && spots.length > 0 && <p className="text-sm text-muted-foreground">This log was made before spots were saved on the body.</p>}
+    </section>
+  );
+}
 
 function Thumb({ rec, onRemove }: { rec: FileRec; onRemove: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -77,6 +108,8 @@ export function EntryScreen({ entry, onBack, onShare, onDelete }: Props) {
       </header>
 
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 pb-8">
+        <WhereMarked entry={entry} />
+
         {entry.note && (
           <section className="flex flex-col gap-1">
             <p className={cap}>Your note</p>

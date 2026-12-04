@@ -173,9 +173,16 @@ function Base() {
   );
 }
 
-type Props = { view?: BodyView; focus: Focus | null; onPick: (p: Pick3D) => void; onFail: () => void };
+const RED = "#d32f2f";
+type Props = {
+  view?: BodyView; focus: Focus | null; onPick: (p: Pick3D) => void; onFail: () => void;
+  /** Spots already marked, drawn as red dots. */
+  markers?: Focus[];
+  /** Show only: no tapping, no auto-turn. The person can still drag to turn it. */
+  still?: boolean;
+};
 
-export default function HologramCanvas({ view = "neutral", focus, onPick, onFail }: Props) {
+export default function HologramCanvas({ view = "neutral", focus, onPick, onFail, markers = [], still = false }: Props) {
   const controls = useRef<Controls>(null);
   const [auto, setAuto] = useState(true);
   // Leaving the screen disposes the GL context on purpose; only a loss while visible counts as a failure.
@@ -192,12 +199,15 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
       aria-label="3D body. Drag to turn, tap a spot to log a symptom."
     >
       <Suspense fallback={null}>
-        <Body view={view} focus={focus} onPick={onPick} />
+        <Body view={view} focus={focus} onPick={still ? () => {} : onPick} />
       </Suspense>
       <Base />
       {focus && (
-        <mesh position={focus.point}><sphereGeometry args={[0.018, 12, 12]} /><meshBasicMaterial color="#f57c00" /></mesh>
+        <mesh position={focus.point}><sphereGeometry args={[0.018, 12, 12]} /><meshBasicMaterial color={RED} /></mesh>
       )}
+      {markers.map((m, i) => (
+        <mesh key={i} position={m.point}><sphereGeometry args={[0.026, 14, 14]} /><meshBasicMaterial color={RED} /></mesh>
+      ))}
       <OrbitControls
         ref={controls}
         makeDefault
@@ -207,7 +217,7 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
         enableDamping
         minPolarAngle={1.0}
         maxPolarAngle={2.1}
-        autoRotate={auto && !focus}
+        autoRotate={auto && !focus && !still}
         autoRotateSpeed={1.2}
         onStart={() => setAuto(false)}
       />
