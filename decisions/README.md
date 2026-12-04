@@ -13,3 +13,5 @@ One short file per important decision. They show the thinking behind the design,
 | 0002 | Privacy copy must disclose the analytics | 2026-11-25 | AI proposed, I approved |
 | 0003 | Keep raw chat transcripts out of the public repo | 2026-11-25 | AI decided; I approved the rule |
 | 0004 | Capture the process while working, not afterwards | 2026-11-25 | AI proposed, I approved |
+| 0005 | Solid white panels instead of glass | 2026-12-04 | me; AI proposed how |
+| 0006 | Tapping moves the spot; each spot has its own severity | 2026-12-04 | me; AI proposed options |
