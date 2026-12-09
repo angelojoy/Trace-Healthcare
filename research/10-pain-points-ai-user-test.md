@@ -1,8 +1,30 @@
-# 10 · Expert walkthrough (AI), 2026-12-09
+# 10 · Pain points found by the AI user test (2026-12-09)
 
-> **This is not user testing.** I stepped through the live app (build of `main` after PR #14) as the three personas in [09-personas-v2-ireland.md](09-personas-v2-ireland.md), in a headless browser at 390x844 (iPhone-size) and 360x640 (small Android). I read the code for copy and logic, took screenshots and measured tap-target and text sizes. It finds likely problems fast. Real people must confirm or reject each one ([usability-test-script.md](usability-test-script.md)). Tools: Playwright, the repo code. Drafted by AI, to be checked by the researcher.
+> **Simulated by AI, not real users.** Think of it as a pretend user test: an AI used the app as three fictional people. It finds likely problems fast, but real people must confirm them. I stepped through the live app (build of `main` after PR #14) as the three personas in [09-personas-v2-ireland.md](09-personas-v2-ireland.md), in a headless browser at 390x844 (iPhone-size) and 360x640 (small Android). I read the code for copy and logic, took screenshots and measured tap-target and text sizes. It finds likely problems fast. Real people must confirm or reject each one ([usability-test-script.md](usability-test-script.md)). Tools: Playwright, the repo code. Drafted by AI, to be checked by the researcher.
 
-**Screens covered:** Welcome, Profile, Body, Note, Severity, Summary, Log (entry), Share. Screenshots in `design/03-prototype/screenshots/2026-12-09-walkthrough/` (`iphone-*`, `android-*`).
+**Screens covered:** Welcome, Profile, Body, Note, Severity, Summary, Log (entry), Share. Screenshots in `design/03-prototype/screenshots/2026-12-09-walkthrough/` (`iphone-*`, `android-*`, `t-*`).
+
+## How this list was built, and why it grew
+The first pass (F1 to F10) only checked layout and what could be measured on the main path. The second (F11 to F20) compared the product with each persona's goals. The third (F21 to F24) ran systematic checks I should have run first. That is why the list grew in steps. **This file is now the single register.** Completeness is limited by method: a simulated test cannot find everything real people will. A real round with 2 to 3 people will add to it, and those are logged as new rows, not a new file.
+
+### Coverage: what was checked
+| Area | Method | Done |
+|---|---|---|
+| Main flow, 8 screens | Run-through at 390x844 and 360x640 | Yes |
+| Tap-target size, text size | Measured in browser | Yes |
+| Text contrast | Computed against the nearest solid background (welcome, body, summary) | Yes, **no failures** |
+| Persona goals vs product | Compared goal by goal | Yes |
+| Returning-user route | Run-through | Yes |
+| Empty state, no-WebGL fallback, 80 logs | Run-through | Yes, fine |
+| Accessible names | Scripted check on Summary | Yes, none missing |
+| Keyboard focus | Tabbed on Summary | Partly (ring style seems present, not fully verified) |
+| Browser Back button | Scripted | Yes (F22) |
+| 200% text size | Forced larger root font | Yes (F23) |
+| Landscape | Screenshot | Yes (F24) |
+| Offline | Scripted | Yes (F21) |
+| Reduced motion | Code search | Yes (F17) |
+| Desktop width | Screenshot | Yes, fine |
+| Voice, real touch and pinch, real iPhone Safari, screen reader | Not possible here | **No** (needs real devices) |
 
 ## Findings, ranked
 
@@ -38,10 +60,19 @@ Checked: the returning-user route, empty states, no-WebGL fallback, accessibilit
 | F19 | "What the GP said" can hold "come back in two weeks" but nothing reminds anyone. | Log | Declan | Minor | Code | An optional follow-up date with a reminder (needs notifications, so a later release) |
 | F20 | Back from the Severity step restarts the Body step and loses the spots and note typed so far. | Severity | All | Minor | Run-through, already noted in decision 0007 | Keep the draft when going back |
 
-## Overall ranking after both passes
-1. **Major:** F1 (no "Your data" and delete-all), F2 (small tap targets), F11 (returning-user route), F12 (can't say when it started)
-2. **Moderate:** F3, F4, F5, F6, F7, F13, F14, F15, F16
-3. **Minor:** F8, F9, F10, F17, F18, F19, F20
+## Third pass: systematic checks (2026-12-09)
+
+| # | Problem | Screen | Persona | Sev | Checked | Proposed fix |
+|---|---|---|---|---|---|---|
+| F21 | **Blank white screen with no message when the network drops** while opening the body screen. The 3D part loads on demand; if that file fails, the whole app disappears. Declan in a surgery with poor signal would see nothing. | Body | Declan | Major | Scripted offline test, screenshot `t-offline-body.png` | Show a message with "Try again" and fall back to the list view; cache the app files so it works offline |
+| F22 | **The phone's Back button leaves the app.** Opening a log and pressing Back goes to the previous site, not Summary. Android people press Back by habit, and a swipe back on iPhone does the same. | Whole app | Declan, Maeve | Moderate | Scripted | Give each step a browser history entry so Back goes one step back |
+| F23 | **At 200% text size the Body screen breaks**: the heading wraps one word per line, "List view" and "Change body" are cut off at the screen edges, the note panel is not usable, and the Welcome screen scrolls sideways. | Body, Note, Welcome | Declan (and anyone who sets larger text) | Moderate | Forced larger root font, screenshots `t-zoom200-*` | Let headings wrap properly, make panels scroll, test at 200% |
+| F24 | In landscape the Welcome screen's main button sits below the screen edge and needs scrolling. | Welcome | Anyone with a locked-landscape phone | Minor | Screenshot `t-landscape-welcome.png` | Allow the Welcome screen to scroll and show the button earlier |
+
+## Overall ranking after the three passes
+1. **Major:** F1 (no "Your data" or delete-all), F2 (small tap targets), F11 (returning-user route), F12 (can't say when it started), F21 (blank screen offline)
+2. **Moderate:** F3, F4, F5, F6, F7, F13, F14, F15, F16, F22, F23
+3. **Minor:** F8, F9, F10, F17, F18, F19, F20, F24
 
 ## What looked fine
 - No horizontal overflow on 360px.
@@ -49,11 +80,14 @@ Checked: the returning-user route, empty states, no-WebGL fallback, accessibilit
 - "Skip" exists on the Profile screen, so nothing forces gender or name.
 - The log, Share and Summary now sit on solid white.
 - Logging takes few steps: Log symptom, tap, optional note, severity, saved.
+- Text contrast: no text on Welcome, Body or Summary fell below 4.5:1 (3:1 for large text), measured against the nearest solid background.
+- 80 logs in Browse render without trouble.
 - With 3D unavailable, the body step falls back to the list of areas and still works.
 - Empty states are clear ("Nothing logged yet. Tap where it hurts. It takes about ten seconds.").
 - No unnamed buttons or fields on Summary. Logs survive a reload. On desktop the app shows as a centred phone-width column.
 
 ## Not checked (needs a real phone or real people)
+- Whether thin limbs are easy to hit with a real finger (tap accuracy).
 - Whether Safari clears saved data after a week unused (F14).
 - Voice notes: the mic button only shows if the browser supports speech recognition. Not tested here.
 - Whether people understand the 3D body, the red dots and the "Zoom out" button.
