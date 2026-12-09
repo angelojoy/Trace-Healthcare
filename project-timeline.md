@@ -132,3 +132,17 @@ shadcn and MUI (colours), Figma (skipped), Netlify and Supabase (asked about), V
 ### 10f. Evidence problem to resolve before the case study
 
 At 11:04 you said you had already run user interviews. The log (`02 Problem framing`) says evidence is n=1 and primary research is still needed, and `research/` has an interview guide but no interview notes. For the case study, every claim needs data. Add the interview dates, sample size and notes, or describe the research as desk research only.
+
+## 11. 4 December 2026: legibility, multi-spot logs, zoom
+
+Built from `process-log.md` and the PRs. Four PRs merged to `main`:
+
+| PR | What changed |
+|---|---|
+| #10 | Solid white panels instead of glass. A tap while zoomed in moves the spot. A labelled "Zoom out" button. Usability test script. |
+| #11 | Several spots per log, each with its own severity, red markers saved with the log, a body in the log. |
+| #12 | Pinch to zoom, with +/- buttons. |
+| #13 | Solid white behind all text on every screen. A small body in the log that enlarges. "Edit spots" on a saved log. |
+
+Decisions 0005 to 0009 record the why. Failure worth noting: the white fix was first applied only to the shared panel class, so text on the log screen stayed see-through until the user sent a screenshot. Not tested yet: pinch and the edit flow on a real phone, and no usability sessions have run.
+
