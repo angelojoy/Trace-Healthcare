@@ -18,6 +18,10 @@ export type Entry = {
   /** Which body the spots were marked on. */
   body?: "female" | "male" | "neutral";
   createdAt: string;
+  /** When the symptom started, if the person said (YYYY-MM-DD). Not the same as when it was logged. */
+  startedAt?: string;
+  /** A follow-up date the person wants to remember (YYYY-MM-DD). */
+  followUp?: string;
   /** Added in Entry detail, after a GP visit. */
   visitDate?: string; // YYYY-MM-DD
   gp?: string;

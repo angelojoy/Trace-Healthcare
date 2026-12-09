@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { hasVisit, type Entry } from "@/lib/entries";
@@ -7,21 +7,21 @@ import { loadFeedback, saveFeedback } from "@/lib/feedback";
 import { FeedbackCard } from "./FeedbackCard";
 import { isThisMonth, relativeDay, severityTone } from "./dates";
 
-const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 const tone = { mild: "bg-severity-mild", moderate: "bg-severity-moderate", severe: "bg-severity-severe" } as const;
 
 export function SeverityTag({ value }: { value: number }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase">
+    <span className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
       <span aria-hidden="true" className={cn("size-2", tone[severityTone(value)])} />
       {value}/10
     </span>
   );
 }
 
-type Props = { name: string; entries: Entry[]; saved: boolean; onLog: () => void; onOpen: (id: string) => void };
+type Props = { name: string; entries: Entry[]; saved: boolean; onLog: () => void; onOpen: (id: string) => void; onData: () => void };
 
-export function SummaryScreen({ name, entries, saved, onLog, onOpen }: Props) {
+export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: Props) {
   const [fb, setFb] = useState(loadFeedback);
   const [fbOpen, setFbOpen] = useState(false);
   const last = entries[0];
@@ -31,9 +31,12 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen }: Props) {
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 pb-32">
-        <header className="glass px-5 py-4">
-          <p className={cap}>{name ? `Hi ${name}` : "Your health log"}</p>
-          <h1 className="text-3xl font-light">Summary</h1>
+        <header className="glass flex items-center justify-between gap-3 px-5 py-4">
+          <div>
+            <p className={cap}>{name ? `Hi ${name}` : "Your health log"}</p>
+            <h1 className="text-3xl font-light">Summary</h1>
+          </div>
+          <Button variant="outline" size="icon" aria-label="Your data" className="size-11 shrink-0 rounded-sm" onClick={onData}><ShieldCheck className="size-5" /></Button>
         </header>
 
         {saved && (
@@ -60,7 +63,7 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen }: Props) {
                 <span className={cap}>{relativeDay(last.createdAt)}</span>
               </div>
               {last.note && <p className="text-muted-foreground">{last.note}</p>}
-              {!hasVisit(last) && <p className="font-mono text-[11px] tracking-widest text-highlight uppercase">Add GP visit details →</p>}
+              {!hasVisit(last) && <p className="font-mono text-xs tracking-widest text-highlight uppercase">Add GP visit details →</p>}
             </button>
 
             <div className="grid grid-cols-3 gap-3">

@@ -73,3 +73,9 @@ export async function purgeOrphans(validIds: string[]): Promise<void> {
   const counts = await fileCounts();
   await Promise.all(Object.keys(counts).filter((id) => !valid.has(id)).map(removeFilesFor));
 }
+
+/** Every saved file, for the export. */
+export const allFiles = (): Promise<FileRec[]> => run("readonly", (s) => s.getAll() as IDBRequest<FileRec[]>).catch(() => []);
+
+/** Save a file record as it is (used when restoring a backup). */
+export const putFile = (rec: FileRec): Promise<unknown> => run("readwrite", (s) => s.put(rec));

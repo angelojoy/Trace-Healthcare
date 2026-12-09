@@ -6,11 +6,12 @@ import { AREAS, hasWebGL, type Pick3D } from "./areas";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { BodyView } from "./HologramCanvas";
 import { NoteSheet } from "./NoteSheet";
+import { CanvasBoundary } from "./CanvasBoundary";
 
 const HologramCanvas = lazy(() => import("./HologramCanvas"));
 
 export type Sel = { area: string; via: "3d" | "list"; pick?: Pick3D; /** Kept when editing a saved log. */ severity?: number };
-type Props = { initial?: { spots: Sel[]; note: string }; onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { spots: Sel[]; note: string }) => void };
+type Props = { initial?: { spots: Sel[]; note: string; startedAt?: string }; onClose?: () => void; view: BodyView; onViewChange: (v: BodyView) => void; onDone: (r: { spots: Sel[]; note: string }) => void };
 
 export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Props) {
   const [gl, setGl] = useState(() => hasWebGL());
@@ -26,13 +27,14 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
   // A tap while zoomed in moves the spot. It never zooms out. Only the "Zoom out" button does that.
   const choose = (s: Sel) => { track(sel ? "spot_moved" : "area_selected", { via: s.via }); setSel(s); };
   const zoomOut = () => { track("zoom_out"); setSel(null); };
-  const fail = () => { setGl(false); setList(true); track("webgl_unavailable"); };
+  const [failed, setFailed] = useState(false);
+  const fail = () => { setGl(false); setList(true); setFailed(true); track("webgl_unavailable"); };
   const showList = list || !gl;
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <header className="glass mx-3 mt-3 flex items-start justify-between gap-3 px-4 py-3">
-        <div className="flex items-start gap-3">
+      <header className="glass mx-3 mt-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 py-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           {sel ? (
             <Button variant="outline" className="h-11 gap-2 rounded-sm px-3 font-mono text-xs tracking-widest uppercase" onClick={zoomOut}>
               {sel.via === "3d" ? <ZoomOut className="size-5" aria-hidden="true" /> : <ChevronLeft className="size-5" aria-hidden="true" />}
@@ -43,17 +45,19 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
               <X className="size-5" />
             </Button>
           ) : null}
-          <div>
+          <div className="min-w-0">
+            <p className="font-mono text-xs tracking-widest text-highlight">{sel ? "02" : "01"} / 03</p>
             <h1 className="font-mono text-sm tracking-widest uppercase">{sel ? sel.area : "Tap to log"}</h1>
             <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : "Drag to turn"}</p>
           </div>
         </div>
-        <span className="shrink-0 font-mono text-xs tracking-widest whitespace-nowrap text-highlight">{sel ? "02" : "01"} / 03</span>
       </header>
 
       <div className="glass relative mx-3 my-3 min-h-0 flex-1 overflow-hidden">
         {showList ? (
-          <ul className="grid grid-cols-2 gap-3 p-5">
+          <div className="flex max-h-full flex-col gap-3 overflow-y-auto p-5">
+          {failed && <p role="status" className="text-sm text-muted-foreground">The 3D body could not load. Choose an area from the list instead.</p>}
+          <ul className="grid grid-cols-2 gap-3">
             {AREAS.map((a) => (
               <li key={a}>
                 <Button variant="outline" className="h-12 w-full justify-start rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => choose({ area: a, via: "list" })}>
@@ -62,7 +66,9 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
               </li>
             ))}
           </ul>
+          </div>
         ) : (
+          <CanvasBoundary onError={fail}>
           <Suspense fallback={<p className="p-5 font-mono text-xs tracking-widest text-muted-foreground uppercase">Loading body</p>}>
             <HologramCanvas
               view={view}
@@ -72,6 +78,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
               onFail={fail}
             />
           </Suspense>
+          </CanvasBoundary>
         )}
         {sel && (
           <NoteSheet
@@ -115,12 +122,12 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
               ))}
             </ToggleGroup>
           )}
-          <div className="flex gap-2">
-            <Button variant="ghost" className="font-mono underline underline-offset-4" onClick={() => { setList(!list); setPicking(false); if (!list) track("list_view_opened"); }}>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="outline" className="h-11 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { setList(!list); setPicking(false); if (!list) track("list_view_opened"); }}>
               {list ? "Back to body" : "List view"}
             </Button>
             {!list && (
-              <Button variant="ghost" className="font-mono underline underline-offset-4" onClick={() => setPicking(!picking)}>Change body</Button>
+              <Button variant="outline" className="h-11 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => setPicking(!picking)}>Change body</Button>
             )}
           </div>
         </footer>

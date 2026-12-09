@@ -1,4 +1,4 @@
-export const AREAS = ["Head", "Face", "Throat", "Chest", "Stomach", "Back", "Arms", "Hands", "Hips", "Legs", "Feet", "Other"] as const;
+export const AREAS = ["Head", "Face", "Throat", "Chest", "Stomach", "Back", "Shoulder", "Arm", "Elbow", "Hand", "Hips", "Thigh", "Knee", "Lower leg", "Foot", "Other"] as const;
 
 export type Pick3D = {
   area: string;

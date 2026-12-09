@@ -21,7 +21,7 @@ export function BottomNav({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void })
             aria-current={tab === id ? "page" : undefined}
             onClick={() => onTab(id)}
             className={cn(
-              "flex h-14 w-[5.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-14 w-[5.25rem] flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
               tab === id && "bg-card text-highlight",
             )}
           >

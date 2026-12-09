@@ -15,7 +15,7 @@ const SR = (() => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 })();
 
-const label = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const label = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 
 type Props = {
   area: string;
@@ -32,7 +32,6 @@ type Props = {
 export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit, onSkip }: Props) {
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
-  const today = new Date().toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short" });
 
   useEffect(() => () => rec.current?.stop(), []);
 
@@ -60,11 +59,10 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
     <section
       aria-label="Add a note"
       onClick={(e) => e.stopPropagation()}
-      className="glass glass-dense absolute inset-x-3 bottom-3 flex flex-col gap-4 p-5"
+      className="glass glass-dense absolute inset-x-3 bottom-3 flex max-h-[68%] flex-col gap-4 overflow-y-auto p-5 [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:p-3"
     >
-      <div className="flex gap-8">
-        <div><p className={label}>Area</p><p className="text-lg font-light">{area}</p></div>
-        <div><p className={label}>When</p><p className="text-lg font-light">Today, {today}</p></div>
+      <div className="flex items-baseline gap-3">
+        <p className={label}>Area</p><p className="text-lg font-light">{area}</p>
       </div>
       {others.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Other spots in this log">
@@ -79,7 +77,7 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
       <div className="flex flex-col gap-2">
         <label htmlFor="note" className={label}>Note (optional)</label>
         <div className="flex items-start gap-2">
-          <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What does it feel like?" className="min-h-[88px] rounded-sm" />
+          <Textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What does it feel like?" className="min-h-16 rounded-sm [@media(min-height:700px)]:min-h-[88px]" />
           {SR && (
             <Button
               type="button" variant="outline" size="icon"
@@ -91,7 +89,7 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
             </Button>
           )}
         </div>
-        {listening && <p className="font-mono text-[11px] tracking-widest text-highlight uppercase" aria-live="polite">Listening</p>}
+        {listening && <p className="font-mono text-xs tracking-widest text-highlight uppercase" aria-live="polite">Listening</p>}
       </div>
       <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { rec.current?.stop(); onAddAnother(); }}>
         <Plus className="size-4" aria-hidden="true" />Add another spot
@@ -101,7 +99,7 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
           Next
         </Button>
       )}
-      <Button variant="ghost" className="font-mono underline underline-offset-4" onClick={() => { rec.current?.stop(); onSkip(); }}>
+      <Button variant="ghost" className="h-11 font-mono underline underline-offset-4" onClick={() => { rec.current?.stop(); onSkip(); }}>
         Not now
       </Button>
     </section>
