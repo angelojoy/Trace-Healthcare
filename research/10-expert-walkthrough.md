@@ -21,14 +21,40 @@ Severity: **Major** (breaks trust or a task), **Moderate** (slows or confuses), 
 | F9 | "Change body" is a small link shown only before zoom, so someone shown the wrong body may not find it. | Body | Lara | Minor | Code, screenshot | After F3 the choice is made earlier, so keep the link but make it a proper button |
 | F10 | "Continue with Google" is a disabled button that looks tappable, with "coming soon" in small text. | Welcome | Maeve, Lara | Minor | Screenshot | Remove it until it works |
 
+## Second pass: more pain points (2026-12-09)
+
+Checked: the returning-user route, empty states, no-WebGL fallback, accessibility names, reload, desktop width, and the product against each persona's goals. Same labels as above.
+
+| # | Problem | Screen | Persona | Sev | Checked | Proposed fix |
+|---|---|---|---|---|---|---|
+| F11 | Returning users have no direct way to their logs. The Welcome screen has one button, "Log symptom". To see Summary you start a log and tap Close. After a GP visit, finding the log to add "what the GP said" takes a detour. | Welcome | Declan, Maeve | Major | Code and run-through | If logs exist, show "Open my logs" (or go to Summary) next to "Log symptom" |
+| F12 | You can't log something that started earlier. "When" is always today and can't be changed, and there is no "how long" or "started" field. Dates and patterns are Maeve's whole goal. | Note | Maeve, Declan | Major | Code (`NoteSheet`) | Add "When did it start?" (Today, A few days ago, Pick a date), optional |
+| F13 | No pattern view. Summary shows counts and the last log. Browse is a list grouped by date. Nobody can see "headaches over 3 months". | Summary, Browse | Maeve | Moderate | Screens | A per-symptom history: one area, all logs, severity over time |
+| F14 | Data lives only in this browser. No backup or export. Clearing site data or changing phone loses everything. Possible extra risk: Safari may clear site data for sites not used for about a week unless added to the Home Screen (**not verified here**, needs a real iPhone). The app has a manifest but never suggests installing it. | Whole app | Maeve, Lara | Moderate | Welcome copy ("Google back-up is coming soon"), manifest | An "Export my data" file, and an "Add to Home Screen" hint on iPhone |
+| F15 | No safety line. Logging 10/10 chest pain gives no guidance. taste.md says no medical advice, but a neutral "If this feels like an emergency, call 112" may be needed. This is a decision for you. | Severity | All | Moderate | Code search: no mention of 112 | A short line on the severity step when the score is 8 or more |
+| F16 | Find GP covers only part of Ireland (the project log says about a fifth of practices) and the app no longer says so, so a search for someone's own GP can fail with no explanation. | Find GP | Declan, Maeve | Moderate | Project log, **not re-measured** | Say "This list is not complete" with a link to the HSE find-a-GP page |
+| F17 | The 3D body keeps auto-rotating and bobbing even when the phone is set to reduce motion. taste.md requires respecting it. | Body | Lara (any motion-sensitive user) | Minor | Code search: no reduced-motion check in `HologramCanvas` | Turn off auto-rotate and bobbing when `prefers-reduced-motion` is set |
+| F18 | Share works on one log at a time. A GP can't be given "my last three months" in one PDF. | Share | Maeve | Minor | Screen | Select several logs for one PDF |
+| F19 | "What the GP said" can hold "come back in two weeks" but nothing reminds anyone. | Log | Declan | Minor | Code | An optional follow-up date with a reminder (needs notifications, so a later release) |
+| F20 | Back from the Severity step restarts the Body step and loses the spots and note typed so far. | Severity | All | Minor | Run-through, already noted in decision 0007 | Keep the draft when going back |
+
+## Overall ranking after both passes
+1. **Major:** F1 (no "Your data" and delete-all), F2 (small tap targets), F11 (returning-user route), F12 (can't say when it started)
+2. **Moderate:** F3, F4, F5, F6, F7, F13, F14, F15, F16
+3. **Minor:** F8, F9, F10, F17, F18, F19, F20
+
 ## What looked fine
 - No horizontal overflow on 360px.
 - The welcome screen says analytics measures how the app is used and "never what you log or write".
 - "Skip" exists on the Profile screen, so nothing forces gender or name.
 - The log, Share and Summary now sit on solid white.
 - Logging takes few steps: Log symptom, tap, optional note, severity, saved.
+- With 3D unavailable, the body step falls back to the list of areas and still works.
+- Empty states are clear ("Nothing logged yet. Tap where it hurts. It takes about ten seconds.").
+- No unnamed buttons or fields on Summary. Logs survive a reload. On desktop the app shows as a centred phone-width column.
 
 ## Not checked (needs a real phone or real people)
+- Whether Safari clears saved data after a week unused (F14).
 - Voice notes: the mic button only shows if the browser supports speech recognition. Not tested here.
 - Whether people understand the 3D body, the red dots and the "Zoom out" button.
 - Real contrast in bright light, screen readers, text scaling.
