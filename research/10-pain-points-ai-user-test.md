@@ -97,3 +97,35 @@ Checked: the returning-user route, empty states, no-WebGL fallback, accessibilit
 
 ## Next
 Prioritise with the user (step 4), then fix the top items in small PRs (step 5).
+
+## Status after the fixes (2026-12-09)
+All 24 were worked on in one pass. "Fixed" means built and checked in a headless browser, not tested by real people.
+
+| # | Status | Note |
+|---|---|---|
+| F1 | Fixed | Your data screen (decision 0011) |
+| F2 | Fixed | Ghost links 44px; slider area 44px. Share checkbox input is 20px inside a 48px row |
+| F3 | Fixed, needs approval | Decision 0010 |
+| F4 | Fixed | Note panel scrolls and is smaller on short screens |
+| F5 | Fixed | Decision 0013 |
+| F6 | Fixed | Name unticked, text wraps |
+| F7 | Fixed | 12px minimum |
+| F8 | Fixed | "1 · Barely there" / "10 · Worst" |
+| F9 | Fixed | Change body is an outline button |
+| F10 | Fixed | Google button removed |
+| F11 | Fixed | "Open my logs" on Welcome |
+| F12 | Fixed | Optional start date |
+| F13 | Fixed | History card per area |
+| F14 | Partly | Backup and restore added. Safari clearing not verified |
+| F15 | Fixed, wording needs approval | Decision 0014 |
+| F16 | Partly | Neutral wording only; no HSE link, by earlier instruction |
+| F17 | Fixed | Reduced motion stops rotation and bobbing |
+| F18 | Fixed | Add other logs (summaries only, no extra photos) |
+| F19 | Partly | Follow-up date plus calendar file; no push reminder |
+| F20 | Fixed | Draft kept |
+| F21 | Partly | Message and list fallback; no offline caching |
+| F22 | Fixed | Decision 0012 |
+| F23 | Fixed | Checked at 200% text |
+| F24 | Fixed | Landscape button visible |
+
+Still to do: real-phone test of pinch and edit, then re-test with 2 to 3 real people.
