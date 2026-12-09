@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Step (taste.md):** 5 Hi-fi design (iteration), from the AI user test (F3, F9)
-- **Decided by:** AI proposed; **needs the user's approval** (it reverses part of an earlier user decision)
+- **Decided by:** AI proposed; user approved (kept the body choice) on 2026-12-09
 
 ## Context
 The Profile screen asked 'Gender' (with Other and Prefer not to say). Its only effect was which body is shown. The AI test persona Lara (hypothesis) found it a question with no stated reason.
@@ -18,4 +18,4 @@ Option 2 (built). Collect only what is needed (taste.md privacy). The stored gen
 `research/10-pain-points-ai-user-test.md` F3, F9. AI-simulated, not real users.
 
 ## Outcome
-Built on the fixes branch. Not yet reviewed by the user.
+Approved by the user and merged.

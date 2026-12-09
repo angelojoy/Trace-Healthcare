@@ -105,7 +105,7 @@ All 24 were worked on in one pass. "Fixed" means built and checked in a headless
 |---|---|---|
 | F1 | Fixed | Your data screen (decision 0011) |
 | F2 | Fixed | Ghost links 44px; slider area 44px. Share checkbox input is 20px inside a 48px row |
-| F3 | Fixed, needs approval | Decision 0010 |
+| F3 | Fixed, approved | Decision 0010 |
 | F4 | Fixed | Note panel scrolls and is smaller on short screens |
 | F5 | Fixed | Decision 0013 |
 | F6 | Fixed | Name unticked, text wraps |
@@ -117,7 +117,7 @@ All 24 were worked on in one pass. "Fixed" means built and checked in a headless
 | F12 | Fixed | Optional start date |
 | F13 | Fixed | History card per area |
 | F14 | Partly | Backup and restore added. Safari clearing not verified |
-| F15 | Fixed, wording needs approval | Decision 0014 |
+| F15 | Fixed, approved | Decision 0014 |
 | F16 | Partly | Neutral wording only; no HSE link, by earlier instruction |
 | F17 | Fixed | Reduced motion stops rotation and bobbing |
 | F18 | Fixed | Add other logs (summaries only, no extra photos) |
