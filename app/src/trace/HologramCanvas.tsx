@@ -12,8 +12,46 @@ export type Focus = { point: [number, number, number]; normal: [number, number, 
 // Region ids baked into the GLB (COLOR_0.r) by tools/make_body_glb.py. Side is COLOR_0.g (1 = left, 2 = right).
 const REGIONS = ["head", "neck", "chest", "abdomen", "pelvis", "arm", "forearm", "hand", "leg", "foot"] as const;
 
-function areaFor(region: string, side: string, nz: number): string {
+/** Where each limb starts and ends on this mesh, so a tap can be named by how far along the limb it is. */
+type Bounds = { legY: [number, number]; armX: [number, number]; elbowX: number };
+function limbBounds(geometry: THREE.BufferGeometry): Bounds {
+  const col = (geometry.getAttribute("color").array as Uint8Array);
+  const pos = geometry.getAttribute("position");
+  const legY: [number, number] = [Infinity, -Infinity];
+  const armX: [number, number] = [Infinity, -Infinity];
+  let upperMax = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const r = REGIONS[col[i * 4]];
+    if (r === "leg") { legY[0] = Math.min(legY[0], pos.getY(i)); legY[1] = Math.max(legY[1], pos.getY(i)); }
+    if (r === "arm" || r === "forearm") {
+      const x = Math.abs(pos.getX(i));
+      armX[0] = Math.min(armX[0], x); armX[1] = Math.max(armX[1], x);
+      if (r === "arm") upperMax = Math.max(upperMax, x);
+    }
+  }
+  return { legY, armX, elbowX: upperMax };
+}
+
+/** Name a tap on an arm or leg by where along the limb it landed: shoulder, upper arm, elbow, forearm; thigh, knee, lower leg. */
+function limbPart(region: string, local: THREE.Vector3, b: Bounds): string | null {
+  if (region === "arm" || region === "forearm") {
+    const span = b.armX[1] - b.armX[0] || 1;
+    const t = (Math.abs(local.x) - b.armX[0]) / span;
+    const te = (b.elbowX - b.armX[0]) / span;
+    if (t < te * 0.3) return "shoulder";
+    if (Math.abs(t - te) < 0.08) return "elbow";
+    return t < te ? "upper arm" : "forearm";
+  }
+  if (region === "leg") {
+    const f = (local.y - b.legY[0]) / ((b.legY[1] - b.legY[0]) || 1);
+    return f > 0.58 ? "thigh" : f > 0.42 ? "knee" : "lower leg";
+  }
+  return null;
+}
+
+function areaFor(region: string, side: string, nz: number, part: string | null = null): string {
   const back = nz < -0.25;
+  if (part) return `${side} ${part}`.trim().replace(/^./, (c) => c.toUpperCase());
   switch (region) {
     case "head": return back ? "Back of head" : "Face";
     case "neck": return back ? "Back of neck" : "Throat";
@@ -84,13 +122,16 @@ const FOCUS_OFFSET = new THREE.Vector3(0, -0.4, 0);
 
 type Controls = ElementRef<typeof OrbitControls>;
 
+/** True when the phone is set to reduce motion. Then the body stays still and the camera jumps instead of gliding. */
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function Rig({ focus, controls }: { focus: Focus | null; controls: React.RefObject<Controls> }) {
   const animating = useRef(false);
   useEffect(() => { animating.current = true; }, [focus]);
   useFrame(({ camera }, dt) => {
     const c = controls.current;
     if (!c || !animating.current) return;
-    const k = 1 - Math.exp(-6 * Math.min(dt, 0.05));
+    const k = reducedMotion() ? 1 : 1 - Math.exp(-6 * Math.min(dt, 0.05));
     // Aim a little below the tapped point so it sits in the upper half, clear of the note panel.
     const tp = focus ? new THREE.Vector3(...focus.point).add(FOCUS_OFFSET) : HOME_TARGET;
     const cp = focus ? new THREE.Vector3(...focus.point).add(new THREE.Vector3(...focus.normal).normalize().multiplyScalar(2.6)).add(FOCUS_OFFSET) : HOME_POS;
@@ -106,6 +147,7 @@ function Rig({ focus, controls }: { focus: Focus | null; controls: React.RefObje
 function Body({ view, focus, onPick }: { view: BodyView; focus: Focus | null; onPick: (p: Pick3D) => void }) {
   const { nodes } = useGLTF(`/models/body-${view}.glb`);
   const geometry = useMemo(() => (Object.values(nodes).find((o) => (o as THREE.Mesh).isMesh) as THREE.Mesh).geometry, [nodes]);
+  const bounds = useMemo(() => limbBounds(geometry), [geometry]);
   const group = useRef<THREE.Group>(null);
   const mat = useMemo(
     () => new THREE.ShaderMaterial({
@@ -142,7 +184,7 @@ function Body({ view, focus, onPick }: { view: BodyView; focus: Focus | null; on
     const target = focus ? 1.9 : 0;
     u.uTapR.value += (target - u.uTapR.value) * (1 - Math.exp(-4 * Math.min(dt, 0.05)));
     if (u.uTapR.value < 0.01) u.uTapR.value = 0;
-    if (group.current) group.current.position.y = focus ? 0 : Math.sin(clock.elapsedTime * 0.8) * 0.04;
+    if (group.current) group.current.position.y = focus || reducedMotion() ? 0 : Math.sin(clock.elapsedTime * 0.8) * 0.04;
   });
 
   const handle = (e: ThreeEvent<MouseEvent>) => {
@@ -153,8 +195,9 @@ function Body({ view, focus, onPick }: { view: BodyView; focus: Focus | null; on
     const region = REGIONS[arr[e.face.a * 4]] ?? "head";
     const side = arr[e.face.a * 4 + 1] === 1 ? "Left" : arr[e.face.a * 4 + 1] === 2 ? "Right" : "";
     const n = e.face.normal.clone().transformDirection(e.object.matrixWorld);
+    const part = limbPart(region, e.object.worldToLocal(e.point.clone()), bounds);
     onPick({
-      area: areaFor(region, side, n.z),
+      area: areaFor(region, side, n.z, part),
       point: [e.point.x, e.point.y, e.point.z],
       normal: [n.x, n.y, n.z],
       x: Math.round(e.nativeEvent.offsetX),
@@ -238,7 +281,7 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
         enableDamping
         minPolarAngle={1.0}
         maxPolarAngle={2.1}
-        autoRotate={auto && !focus && !still}
+        autoRotate={auto && !focus && !still && !reducedMotion()}
         autoRotateSpeed={1.2}
         onStart={() => setAuto(false)}
       />

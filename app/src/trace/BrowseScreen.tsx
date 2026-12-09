@@ -8,7 +8,7 @@ import { fileCounts } from "@/lib/files";
 import { relativeDay } from "./dates";
 import { SeverityTag } from "./SummaryScreen";
 
-const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 
 const haystack = (e: Entry) => [e.area, e.note, e.gp, e.gpSaid, `${e.severity}/10`, severityWord(e.severity)].filter(Boolean).join(" ").toLowerCase();
 

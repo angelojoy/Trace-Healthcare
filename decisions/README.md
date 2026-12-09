@@ -18,3 +18,8 @@ One short file per important decision. They show the thinking behind the design,
 | 0007 | Several spots per log, red markers, a body in the log | 2026-12-04 | me; AI proposed the build |
 | 0008 | White behind all text; enlargeable body in the log | 2026-12-04 | me; AI proposed the build |
 | 0009 | Pinch to zoom with +/- buttons | 2026-12-04 | me; AI proposed the buttons |
+| 0010 | Profile asks which body to mark on, not gender | 2026-12-09 | AI proposed; user approved |
+| 0011 | A 'Your data' screen with backup, restore and delete all | 2026-12-09 | AI proposed |
+| 0012 | The phone's Back button goes up one level | 2026-12-09 | AI proposed |
+| 0013 | Finer body areas, start date, history and follow-up | 2026-12-09 | AI proposed |
+| 0014 | Emergency line, offline fallback, Find GP wording | 2026-12-09 | AI proposed; user approved |

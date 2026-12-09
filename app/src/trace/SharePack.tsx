@@ -6,26 +6,27 @@ import type { Entry } from "@/lib/entries";
 import { listFiles, type FileRec } from "@/lib/files";
 import { buildPdf, summaryText, visitDay, type PackOptions } from "@/lib/sharepack";
 
-const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 
 function Row({ id, label, detail, checked, onChange, locked }: { id: string; label: string; detail?: string; checked: boolean; onChange: (v: boolean) => void; locked?: boolean }) {
   return (
     <label htmlFor={id} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line py-2">
       <input id={id} type="checkbox" checked={checked} disabled={locked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-[var(--highlight)]" />
       <span className="flex min-w-0 flex-col">
-        <span className="truncate">{label}</span>
-        {detail && <span className="truncate text-xs text-muted-foreground">{detail}</span>}
+        <span className="break-words">{label}</span>
+        {detail && <span className="text-sm break-words text-muted-foreground">{detail}</span>}
       </span>
     </label>
   );
 }
 
-type Props = { entry: Entry; name: string; onBack: () => void };
+type Props = { entry: Entry; others: Entry[]; name: string; onBack: () => void };
 
-export function SharePack({ entry, name, onBack }: Props) {
+export function SharePack({ entry, others, name, onBack }: Props) {
   const [files, setFiles] = useState<FileRec[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [opts, setOpts] = useState<PackOptions>({ name, includeName: !!name, includeNote: true, includeSaid: true });
+  const [opts, setOpts] = useState<PackOptions>({ name, includeName: false, includeNote: true, includeSaid: true });
+  const [more, setMore] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -37,11 +38,12 @@ export function SharePack({ entry, name, onBack }: Props) {
 
   const chosen = useMemo(() => files.filter((f) => picked.has(f.id)), [files, picked]);
   const pdfOnly = chosen.filter((f) => !f.type.startsWith("image/"));
+  const extraLogs = others.filter((o) => more.has(o.id));
   const canShareFiles = typeof navigator !== "undefined" && "canShare" in navigator;
   const stamp = (entry.visitDate ?? entry.createdAt).slice(0, 10);
 
   const make = async () => {
-    const blob = await buildPdf(entry, opts, chosen);
+    const blob = await buildPdf(entry, opts, chosen, extraLogs);
     return new File([blob], `visit-summary-${stamp}.pdf`, { type: "application/pdf" });
   };
 
@@ -51,7 +53,7 @@ export function SharePack({ entry, name, onBack }: Props) {
       const pdf = await make();
       if (kind === "share") {
         const extra = pdfOnly.map((f) => new File([f.blob], f.name, { type: f.type }));
-        const data = { files: [pdf, ...extra], title: "Visit summary", text: summaryText(entry, opts, chosen) };
+        const data = { files: [pdf, ...extra], title: "Visit summary", text: summaryText(entry, opts, chosen, extraLogs) };
         if (navigator.canShare?.({ files: data.files })) {
           await navigator.share(data);
           track("share_pack_done", { method: "share", files: chosen.length });
@@ -75,7 +77,7 @@ export function SharePack({ entry, name, onBack }: Props) {
   const copy = async () => {
     setError(""); setStatus("");
     try {
-      await navigator.clipboard.writeText(summaryText(entry, opts, chosen));
+      await navigator.clipboard.writeText(summaryText(entry, opts, chosen, extraLogs));
       track("share_pack_done", { method: "copy", files: chosen.length });
       setStatus("Summary copied.");
     } catch {
@@ -109,13 +111,24 @@ export function SharePack({ entry, name, onBack }: Props) {
           )}
         </section>
 
+        {others.length > 0 && (
+          <section aria-label="Add other logs" className="glass flex flex-col p-5">
+            <p className={cap}>Add other logs (optional)</p>
+            <p className="pt-1 pb-2 text-sm text-muted-foreground">Put more than one log in the same PDF, for example the last few weeks. Photos are only included for this log.</p>
+            {others.slice(0, 12).map((o) => (
+              <Row key={o.id} id={`more-${o.id}`} label={o.area} detail={`${new Date(o.createdAt).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" })} · ${o.severity}/10`} checked={more.has(o.id)}
+                onChange={(v) => setMore((cur) => { const n = new Set(cur); if (v) n.add(o.id); else n.delete(o.id); return n; })} />
+            ))}
+          </section>
+        )}
+
         <div className="glass flex flex-col gap-3 p-5">
           <p className="text-sm text-muted-foreground">Nothing is sent until you choose where. The PDF is made on this phone.</p>
           {canShareFiles && (
             <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{busy ? "Making PDF" : "Share"}</Button>
           )}
           <Button size="lg" variant={canShareFiles ? "outline" : "default"} disabled={busy} onClick={() => run("download")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{canShareFiles || !busy ? "Save PDF" : "Making PDF"}</Button>
-          <Button variant="ghost" onClick={copy} className="font-mono underline underline-offset-4">Copy summary</Button>
+          <Button variant="ghost" onClick={copy} className="h-11 font-mono underline underline-offset-4">Copy summary</Button>
           <p role="status" className="min-h-5 text-sm text-highlight">{status}</p>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

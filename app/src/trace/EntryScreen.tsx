@@ -1,18 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Camera, ChevronLeft, FileText, Pencil, Share2, Trash2, Upload, X } from "lucide-react";
+import { CalendarPlus, Camera, ChevronLeft, FileText, Pencil, Share2, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { track } from "@/lib/analytics";
+import { followUpIcs } from "@/lib/ics";
 import { knownGps, spotsOf, updateEntry, type Entry } from "@/lib/entries";
 import { hasWebGL } from "./areas";
+import { CanvasBoundary } from "./CanvasBoundary";
 import { addFile, listFiles, removeFile, type FileRec } from "@/lib/files";
 import { cn } from "@/lib/utils";
 import { relativeDay, severityTone } from "./dates";
 
 const HologramCanvas = lazy(() => import("./HologramCanvas"));
-const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 const tone = { mild: "bg-severity-mild", moderate: "bg-severity-moderate", severe: "bg-severity-severe" } as const;
 
 function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
@@ -28,9 +30,9 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
     return () => window.removeEventListener("keydown", esc);
   }, [big]);
   const canvas = (buttons: boolean) => (
-    <Suspense fallback={null}>
+    <CanvasBoundary onError={() => setGl(false)}><Suspense fallback={null}>
       <HologramCanvas buttons={buttons} view={entry.body ?? "neutral"} focus={null} markers={markers} still onPick={() => {}} onFail={() => setGl(false)} />
-    </Suspense>
+    </Suspense></CanvasBoundary>
   );
   return (
     <section className="glass flex flex-col gap-4 p-5" aria-label="Where you marked">
@@ -39,7 +41,7 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
         {canShow && (
           <button type="button" onClick={() => { setBig(true); track("body_enlarged"); }} aria-label="Enlarge the body to see where you marked" className="relative h-40 w-28 shrink-0 overflow-hidden border border-line bg-white">
             <div className="pointer-events-none size-full">{canvas(false)}</div>
-            <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 font-mono text-[10px] tracking-widest uppercase">Tap to enlarge</span>
+            <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 font-mono text-xs tracking-widest uppercase">Enlarge</span>
           </button>
         )}
         <ul className="flex min-w-0 flex-1 flex-col gap-2">
@@ -64,7 +66,7 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
               <Button type="button" variant="outline" size="icon" aria-label="Close" className="size-11 rounded-sm" onClick={() => setBig(false)}><X className="size-5" /></Button>
             </div>
             <div className="relative min-h-0 flex-1 overflow-hidden border border-line bg-white">{canvas(true)}</div>
-            <p className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">Drag to turn. Pinch to zoom.</p>
+            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Drag to turn. Pinch to zoom.</p>
             <ul className="flex flex-wrap gap-2">
               {spots.map((x, i) => (
                 <li key={i} className="flex items-center gap-2 border border-line px-3 py-2 font-mono text-xs tracking-widest uppercase">
@@ -82,6 +84,37 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
   );
 }
 
+function History({ entry, all, onOpen }: { entry: Entry; all: Entry[]; onOpen: (id: string) => void }) {
+  const mine = new Set(spotsOf(entry).map((x) => x.area));
+  const same = all.filter((e) => e.id !== entry.id && spotsOf(e).some((x) => mine.has(x.area)));
+  if (same.length === 0) return null;
+  const sev = (e: Entry) => Math.max(...spotsOf(e).filter((x) => mine.has(x.area)).map((x) => x.severity));
+  const list = [entry, ...same].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const shown = list.slice(-8);
+  const day = (e: Entry) => new Date(e.createdAt).toLocaleDateString("en-IE", { day: "numeric", month: "short" });
+  return (
+    <section className="glass flex flex-col gap-3 p-5" aria-label="History for this area">
+      <p className={cap}>{list.length} logs for {[...mine].join(", ")}</p>
+      <div className="flex h-16 items-end gap-1" aria-hidden="true">
+        {shown.map((e) => (
+          <div key={e.id} className={cn("flex-1", e.id === entry.id ? "bg-highlight" : "bg-line")} style={{ height: `${sev(e) * 10}%` }} />
+        ))}
+      </div>
+      <ul className="flex flex-col">
+        {[...shown].reverse().map((e) => (
+          <li key={e.id}>
+            {e.id === entry.id ? (
+              <p className="flex min-h-11 items-center justify-between border-b border-line py-2"><span>{day(e)} · this log</span><span className="font-mono text-xs tracking-widest uppercase">{sev(e)}/10</span></p>
+            ) : (
+              <button type="button" onClick={() => onOpen(e.id)} className="flex min-h-11 w-full items-center justify-between border-b border-line py-2 text-left"><span>{day(e)}</span><span className="font-mono text-xs tracking-widest uppercase">{sev(e)}/10</span></button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Thumb({ rec, onRemove }: { rec: FileRec; onRemove: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -93,7 +126,7 @@ function Thumb({ rec, onRemove }: { rec: FileRec; onRemove: () => void }) {
   return (
     <li className="relative size-24 border border-line">
       {url ? <img src={url} alt={`Attached: ${rec.name}`} className="size-full object-cover" /> : (
-        <div className="grid size-full place-items-center p-2 text-center text-muted-foreground"><FileText className="size-6" /><span className="line-clamp-2 text-[10px] break-all">{rec.name}</span></div>
+        <div className="grid size-full place-items-center p-2 text-center text-muted-foreground"><FileText className="size-6" /><span className="line-clamp-2 text-xs break-all">{rec.name}</span></div>
       )}
       <Button type="button" variant="outline" size="icon" aria-label={`Remove ${rec.name}`} onClick={onRemove} className="absolute -top-3 -right-3 size-11 rounded-sm bg-background">
         <X className="size-4" />
@@ -102,12 +135,14 @@ function Thumb({ rec, onRemove }: { rec: FileRec; onRemove: () => void }) {
   );
 }
 
-type Props = { entry: Entry; onBack: () => void; onShare: () => void; onDelete: () => void; onEditSpots: () => void };
+type Props = { entry: Entry; all: Entry[]; onOpen: (id: string) => void; onBack: () => void; onShare: () => void; onDelete: () => void; onEditSpots: () => void };
 
-export function EntryScreen({ entry, onBack, onShare, onDelete, onEditSpots }: Props) {
+export function EntryScreen({ entry, all, onOpen, onBack, onShare, onDelete, onEditSpots }: Props) {
   const [gp, setGp] = useState(entry.gp ?? "");
   const [visitDate, setVisitDate] = useState(entry.visitDate ?? "");
   const [said, setSaid] = useState(entry.gpSaid ?? "");
+  const [startedAt, setStartedAt] = useState(entry.startedAt ?? "");
+  const [followUp, setFollowUp] = useState(entry.followUp ?? "");
   const [files, setFiles] = useState<FileRec[]>([]);
   const [fileError, setFileError] = useState(false);
   const suggestions = useRef(knownGps().filter((g) => g !== entry.gp)).current;
@@ -137,7 +172,7 @@ export function EntryScreen({ entry, onBack, onShare, onDelete, onEditSpots }: P
         <Button variant="outline" size="icon" aria-label="Back" className="size-11 rounded-sm" onClick={onBack}><ChevronLeft className="size-5" /></Button>
         <div>
           <h1 className="text-xl leading-tight font-light">{entry.area}</h1>
-          <p className="flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase">
+          <p className="flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
             <span aria-hidden="true" className={cn("size-2", tone[severityTone(entry.severity)])} />
             {entry.severity}/10 <span className="text-muted-foreground">· {relativeDay(entry.createdAt)}</span>
           </p>
@@ -148,6 +183,8 @@ export function EntryScreen({ entry, onBack, onShare, onDelete, onEditSpots }: P
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pt-3 pb-8">
         <WhereMarked entry={entry} onEdit={onEditSpots} />
 
+        <History entry={entry} all={all} onOpen={onOpen} />
+
         {entry.note && (
           <section className="glass flex flex-col gap-1 p-5">
             <p className={cap}>Your note</p>
@@ -156,6 +193,10 @@ export function EntryScreen({ entry, onBack, onShare, onDelete, onEditSpots }: P
         )}
 
         <div className="glass flex flex-col gap-5 p-5">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="started" className={cap}>When it started (optional)</Label>
+            <Input id="started" type="date" max={new Date().toLocaleDateString("en-CA")} value={startedAt} onChange={(e) => { setStartedAt(e.target.value); save({ startedAt: e.target.value || undefined }); }} className="h-12 rounded-sm" />
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="visit-date" className={cap}>Visit date (optional)</Label>
             <Input id="visit-date" type="date" value={visitDate} onChange={(e) => { setVisitDate(e.target.value); save({ visitDate: e.target.value || undefined }); }} className="h-12 rounded-sm" />
@@ -170,6 +211,20 @@ export function EntryScreen({ entry, onBack, onShare, onDelete, onEditSpots }: P
           <div className="flex flex-col gap-2">
             <Label htmlFor="said" className={cap}>What the GP said (optional)</Label>
             <Textarea id="said" value={said} onChange={(e) => { setSaid(e.target.value); save({ gpSaid: e.target.value || undefined }); }} onBlur={() => said.trim() && track("gp_said_added")} placeholder="Diagnosis, advice, what to do next" className="min-h-28 rounded-sm" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="follow" className={cap}>Follow-up date (optional)</Label>
+            <Input id="follow" type="date" min={new Date().toLocaleDateString("en-CA")} value={followUp} onChange={(e) => { setFollowUp(e.target.value); save({ followUp: e.target.value || undefined }); }} onBlur={() => followUp && track("follow_up_set")} className="h-12 rounded-sm" />
+            {followUp && (
+              <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(followUpIcs(entry.id, followUp));
+                a.download = "trace-follow-up.ics";
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+                track("follow_up_calendar");
+              }}><CalendarPlus className="size-4" aria-hidden="true" />Add to calendar</Button>
+            )}
           </div>
         </div>
 

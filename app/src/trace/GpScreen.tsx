@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics";
 import { distanceKm, formatKm, loadGps, matchesGp, type Gp, type GpData } from "@/lib/gps";
 
-const cap = "font-mono text-[11px] tracking-widest text-muted-foreground uppercase";
+const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
 const PAGE = 20;
 const linkBtn = "h-11 rounded-sm font-mono text-xs tracking-widest uppercase";
 type Here = { lat: number; lon: number };
@@ -141,7 +141,7 @@ export function GpScreen() {
           </section>
         )}
 
-        {data && rows.length === 0 && <p className="glass max-w-[34ch] p-5 text-muted-foreground">No practices match “{q}”. Try a town or part of a name.</p>}
+        {data && rows.length === 0 && <p className="glass p-5 text-muted-foreground">No practices match “{q}”. Try a town or part of a name. You can still type your GP's name on any log.</p>}
 
         {data && rows.length > 0 && (
           <>
