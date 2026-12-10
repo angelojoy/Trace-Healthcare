@@ -1,0 +1,4 @@
+# Third-party app screenshots: private study only (copyrighted, do not publish).
+# The teardown is in research/12-reference-screens.md
+design/references/*
+!design/references/README.md
