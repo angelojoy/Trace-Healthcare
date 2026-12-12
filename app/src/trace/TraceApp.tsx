@@ -207,7 +207,7 @@ export function TraceApp() {
               <Button variant="ghost" onClick={undoDelete} className="h-11 rounded-sm font-mono text-xs tracking-widest text-highlight uppercase underline underline-offset-4">Undo</Button>
             </div>
           )}
-          <BottomNav tab={tab} onTab={(t) => { setSaved(false); setTab(t); track("tab_changed", { tab: t }); }} />
+          <BottomNav tab={tab} onTab={(t) => { setSaved(false); setTab(t); track("tab_changed", { tab: t }); }} onLog={() => startLog(tab)} />
         </div>
       )}
     </div>
