@@ -26,10 +26,9 @@ type Props = {
   onRemoveOther: (i: number) => void;
   onAddAnother: () => void;
   onSubmit: (note: string) => void;
-  onSkip: () => void;
 };
 
-export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit, onSkip }: Props) {
+export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit }: Props) {
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
 
@@ -94,13 +93,8 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
       <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { rec.current?.stop(); onAddAnother(); }}>
         <Plus className="size-4" aria-hidden="true" />Add another spot
       </Button>
-      {note.trim() && (
-        <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => { rec.current?.stop(); track("note_added", { length: note.trim().length }); onSubmit(note.trim()); }}>
-          Next
-        </Button>
-      )}
-      <Button variant="ghost" className="h-11 font-mono underline underline-offset-4" onClick={() => { rec.current?.stop(); onSkip(); }}>
-        Not now
+      <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => { rec.current?.stop(); if (note.trim()) track("note_added", { length: note.trim().length }); onSubmit(note.trim()); }}>
+        Next
       </Button>
     </section>
   );

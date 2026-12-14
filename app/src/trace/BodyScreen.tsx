@@ -89,7 +89,6 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
             onRemoveOther={(i) => setSpots(spots.filter((_, j) => j !== i))}
             onAddAnother={addAnother}
             onSubmit={finish}
-            onSkip={() => finish("")}
           />
         )}
       </div>

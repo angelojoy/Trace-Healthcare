@@ -35,6 +35,8 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
   }, [saved]);
   const month = entries.filter((e) => isThisMonth(e.createdAt)).length;
   const visits = entries.filter(hasVisit).length;
+  const summaryLine = `${month} ${month === 1 ? "log" : "logs"} this month${visits ? `, ${visits} with a GP visit` : ""}.`;
+  const earlier = entries.slice(1, 6);
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -75,16 +77,12 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
 
             {(fb === "open" || fbOpen) && <FeedbackCard onClose={() => { setFbOpen(false); setFb(loadFeedback()); }} />}
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>This month</p><p className="text-2xl font-light">{month}</p></div>
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>Visits</p><p className="text-2xl font-light">{visits}</p></div>
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>All logs</p><p className="text-2xl font-light">{entries.length}</p></div>
-            </div>
+            <p className="glass px-5 py-3 text-base">{summaryLine}</p>
 
-            <section aria-label="Recent" className="glass flex flex-col gap-3 p-5">
-              <h2 className={cap}>Recent</h2>
+            {earlier.length > 0 && <section aria-label="Earlier" className="glass flex flex-col gap-3 p-5">
+              <h2 className={cap}>Earlier</h2>
               <ul className="flex flex-col gap-3">
-                {entries.slice(0, 5).map((e) => (
+                {earlier.map((e) => (
                   <li key={e.id}>
                     <button type="button" onClick={() => onOpen(e.id)} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-line pb-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <span className="flex flex-col gap-1">
@@ -96,7 +94,7 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
             {fb === "dismissed" && !fbOpen && (
               <Button variant="ghost" onClick={() => { saveFeedback("open"); setFb("open"); }} className="self-start font-mono text-xs underline underline-offset-4">Share feedback on this test</Button>
             )}
