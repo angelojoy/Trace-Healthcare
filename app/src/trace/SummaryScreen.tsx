@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Plus, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { hasVisit, type Entry } from "@/lib/entries";
@@ -25,6 +25,14 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
   const [fb, setFb] = useState(loadFeedback);
   const [fbOpen, setFbOpen] = useState(false);
   const last = entries[0];
+  // The "saved" note lives inside the Last logged card and fades after a few seconds.
+  const [showSaved, setShowSaved] = useState(saved);
+  useEffect(() => {
+    if (!saved) { setShowSaved(false); return; }
+    setShowSaved(true);
+    const t = window.setTimeout(() => setShowSaved(false), 3500);
+    return () => window.clearTimeout(t);
+  }, [saved]);
   const month = entries.filter((e) => isThisMonth(e.createdAt)).length;
   const visits = entries.filter(hasVisit).length;
 
@@ -39,13 +47,7 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
           <Button variant="outline" size="icon" aria-label="Your data" className="size-11 shrink-0 rounded-sm" onClick={onData}><ShieldCheck className="size-5" /></Button>
         </header>
 
-        {saved && (
-          <p role="status" className="rounded-2xl border border-highlight bg-white px-4 py-3 font-mono text-xs tracking-widest text-highlight uppercase">
-            Log saved
-          </p>
-        )}
 
-        {last && (fb === "open" || fbOpen) && <FeedbackCard onClose={() => { setFbOpen(false); setFb(loadFeedback()); }} />}
 
         {!last ? (
           <section className="bracket flex flex-col gap-4 px-5 py-8">
@@ -56,7 +58,12 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
         ) : (
           <>
             <button type="button" onClick={() => onOpen(last.id)} aria-label={`Last logged: ${last.area}. Open details`} className="bracket flex flex-col gap-2 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <p className={cap}>Last logged</p>
+              <div className="flex w-full items-center justify-between">
+                <p className={cap}>Last logged</p>
+                <span role="status" className={cn("inline-flex items-center gap-1 font-mono text-xs tracking-widest text-highlight uppercase transition-opacity duration-300 motion-reduce:transition-none", showSaved ? "opacity-100" : "opacity-0")}>
+                  {showSaved && <><Check className="size-4" aria-hidden="true" />Saved</>}
+                </span>
+              </div>
               <p className="text-2xl font-light">{last.area}</p>
               <div className="flex w-full items-center justify-between">
                 <SeverityTag value={last.severity} />
@@ -65,6 +72,8 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
               {last.note && <p className="text-muted-foreground">{last.note}</p>}
               {!hasVisit(last) && <p className="font-mono text-xs tracking-widest text-highlight uppercase">Add GP visit details →</p>}
             </button>
+
+            {(fb === "open" || fbOpen) && <FeedbackCard onClose={() => { setFbOpen(false); setFb(loadFeedback()); }} />}
 
             <div className="grid grid-cols-3 gap-3">
               <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>This month</p><p className="text-2xl font-light">{month}</p></div>
@@ -95,16 +104,6 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
         )}
       </div>
 
-      {last && (
-        <Button
-          type="button"
-          aria-label="Log a symptom"
-          onClick={onLog}
-          className="absolute right-5 bottom-28 size-14 rounded-sm bg-highlight text-highlight-foreground hover:bg-highlight/90"
-        >
-          <Plus className="size-6" />
-        </Button>
-      )}
     </div>
   );
 }

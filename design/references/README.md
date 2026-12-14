@@ -1,0 +1,2 @@
+# Reference screenshots (private study)
+Official App Store and apple.com marketing images of Bearable, Daylio, Ada, CareClinic and Apple Health, fetched 2026-12-10. They are copyrighted, so they are **git-ignored** and live only in the working copy (folders `bearable/`, `daylio/`, `ada/`, `careclinic/`, `apple-health/`, plus `*-sheet.jpg` contact sheets). Do not publish them in the case study; link to the stores instead. The written teardown is `research/12-reference-screens.md`.

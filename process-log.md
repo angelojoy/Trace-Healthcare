@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-12 — 05 Hi-fi: design audit and pass A
+- **What we did:** Audited every screen against the reference apps and taste.md (`design/04-design-audit.md`, 17 findings), the user approved all recommendations, then built pass A: Severity footer and word, Summary reordered, Log button in the nav.
+- **Why:** The user asked if the app was clean, intuitive and referenced against Apple Health and others. `[learning]` The audit found defects I had introduced last round (Next cut off on Severity; three layers over Summary), which the functional tests did not catch because they check that things exist, not how the screen looks.
+- **Decisions:** `[decision]` Design pass A. **Decided by:** me approved; AI proposed. Link: `decisions/0015-design-pass-a-severity-summary-nav.md`.
+- **What failed:** `[failure]` I shipped last round's changes without looking at the screens at full size. `[failure]` One e2e check ("tap chest") now returns THROAT because the body auto-rotates, so tap position depends on timing: a flaky test, not a regression, not yet fixed.
+- **Evidence:** `[research]` Hands-on look at Bearable, Daylio, Ada, CareClinic and Apple Health marketing screenshots (`research/12-reference-screens.md`), not real use. `[metric]` 25 of 27 e2e checks and 10 of 10 layout checks pass; the 2 failures are the flaky tap and the analytics check that needs a key. 13 unit tests pass.
+- **Tools used / where AI helped (and what a human verified):** Claude captured and judged screens and wrote the code. Not verified by a human on a real phone.
+- **Artifacts saved in:** `design/04-design-audit.md`, `decisions/0015`, `design/03-prototype/screenshots/2026-12-12-audit/`
+
+## 2026-12-10 — 05 Design pass, step 1: reference research
+- **What we did:** Desk research on how Apple HIG, Apple Health, Bearable, Daylio and Material/SAP motion guidance handle logging, review and animation. Wrote `research/11-design-references.md` with sources, five borrowable patterns and the limits.
+- **Why:** The user asked whether the app was clean and intuitive and whether we had checked Apple Health and other apps. The fixes round was driven by an AI persona test, not design references. `[failure]` I had not used any design references for the UI changes.
+- **What we learned:** `[learning]` Apple Health logs severity in words (Mild, Moderate, Severe), ours is a bare number. `[learning]` Apple says motion must be optional and must not make people wait.
+- **Evidence:** `[research]` Desk research, 5 searches, 2026-12-10, mostly secondary sources and app-store text. No hands-on use of the apps yet.
+- **Tools used / where AI helped (and what a human verified):** Claude ran the searches and wrote the note. Not verified by a human.
+- **Next:** Audit our screens against the note (cut, merge, simplify), then propose micro-animations. Propose, then wait.
+- **Artifacts saved in:** `research/11-design-references.md`
+
 ## 2026-12-09 — 05 Hi-fi: fixes from the AI user test (F1 to F24)
 - **What we did:** Built three fictional Irish personas, ran an AI-simulated walkthrough in three passes, merged one register (`research/10-pain-points-ai-user-test.md`, 24 findings), then fixed all of them in one pass: Back-button navigation, offline/error fallback, Your data screen, simpler Profile, optional start date, history, finer body areas, follow-up calendar file, multi-log Share, larger tap targets and text, reduced motion.
 - **Why:** The user asked for personas, a test, and every pain point fixed. The AI cannot replace real users, so this is a desk check before testing with 2 to 3 real people.
