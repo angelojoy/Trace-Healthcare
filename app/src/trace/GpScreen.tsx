@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { track } from "@/lib/analytics";
 import { distanceKm, formatKm, loadGps, matchesGp, type Gp, type GpData } from "@/lib/gps";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 const PAGE = 20;
-const linkBtn = "h-11 rounded-sm font-mono text-xs tracking-widest uppercase";
+const linkBtn = "h-11 rounded-sm text-sm";
 type Here = { lat: number; lon: number };
 type Loc = "idle" | "asking" | "denied" | "unavailable" | "timeout";
 type Perm = PermissionState | "unknown";
@@ -96,7 +96,7 @@ export function GpScreen() {
                 <p className="font-medium">Location is switched off for Trace.</p>
                 <p className="text-sm text-muted-foreground">Turn it on and the list will sort itself, or tap Try again.</p>
                 <details open className="text-sm">
-                  <summary className="min-h-11 cursor-pointer py-2 font-mono text-xs tracking-widest uppercase">iPhone (Safari)</summary>
+                  <summary className="min-h-11 cursor-pointer py-2 text-sm">iPhone (Safari)</summary>
                   <ol className="ml-5 list-decimal space-y-1 pb-2 text-muted-foreground">
                     <li>Open the Settings app.</li>
                     <li>Go to Privacy &amp; Security, then Location Services. Make sure it is on.</li>
@@ -105,7 +105,7 @@ export function GpScreen() {
                   </ol>
                 </details>
                 <details className="text-sm">
-                  <summary className="min-h-11 cursor-pointer py-2 font-mono text-xs tracking-widest uppercase">Android (Chrome)</summary>
+                  <summary className="min-h-11 cursor-pointer py-2 text-sm">Android (Chrome)</summary>
                   <ol className="ml-5 list-decimal space-y-1 pb-2 text-muted-foreground">
                     <li>Tap the icon at the left of the address bar.</li>
                     <li>Tap Permissions, then Location, then Allow.</li>
@@ -113,14 +113,14 @@ export function GpScreen() {
                     <li>Come back here.</li>
                   </ol>
                 </details>
-                <Button className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={locate} disabled={loc === "asking"}>
+                <Button className="h-12 rounded-sm" onClick={locate} disabled={loc === "asking"}>
                   <MapPin className="size-4" />{loc === "asking" ? "Finding you" : "Try again"}
                 </Button>
               </>
             ) : (
               <>
                 <p>Sort the list by distance from you. Your location stays on this phone.</p>
-                <Button className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={locate} disabled={loc === "asking"}>
+                <Button className="h-12 rounded-sm" onClick={locate} disabled={loc === "asking"}>
                   <MapPin className="size-4" />{loc === "asking" ? "Finding you" : "Use my location"}
                 </Button>
                 {(loc === "unavailable" || loc === "timeout") && <p role="alert" className="text-sm text-muted-foreground">{LOC_MESSAGE[loc]}</p>}
@@ -171,13 +171,13 @@ export function GpScreen() {
               ))}
             </ul>
             {rows.length > limit && (
-              <Button variant="outline" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => setLimit(limit + PAGE)}>Show more</Button>
+              <Button variant="outline" className="h-12 rounded-sm" onClick={() => setLimit(limit + PAGE)}>Show more</Button>
             )}
           </>
         )}
 
         {data && (
-          <footer className="w-fit bg-white px-2 py-1 text-xs text-muted-foreground">
+          <footer className="w-fit bg-white px-2 py-1 text-sm text-muted-foreground">
             <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline underline-offset-4">© OpenStreetMap contributors</a>
           </footer>
         )}

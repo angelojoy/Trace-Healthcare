@@ -123,6 +123,19 @@ const FOCUS_OFFSET = new THREE.Vector3(0, -0.4, 0);
 type Controls = ElementRef<typeof OrbitControls>;
 
 /** True when the phone is set to reduce motion. Then the body stays still and the camera jumps instead of gliding. */
+/** A marker that pops in (0.4 to 1) over 200ms. Snaps to full size when reduced motion is on. */
+function Pop({ position, children }: { position: [number, number, number]; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    const g = ref.current;
+    if (!g || t.current >= 1) return;
+    t.current = reducedMotion() ? 1 : Math.min(1, t.current + dt / 0.2);
+    g.scale.setScalar(0.4 + 0.6 * (1 - Math.pow(1 - t.current, 3)));
+  });
+  return <group ref={ref} position={position} scale={0.4}>{children}</group>;
+}
+
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function Rig({ focus, controls }: { focus: Focus | null; controls: React.RefObject<Controls> }) {
@@ -265,10 +278,10 @@ export default function HologramCanvas({ view = "neutral", focus, onPick, onFail
       </Suspense>
       <Base />
       {focus && (
-        <mesh position={focus.point}><sphereGeometry args={[0.018, 12, 12]} /><meshBasicMaterial color={RED} /></mesh>
+        <Pop key={focus.point.join(",")} position={focus.point}><mesh><sphereGeometry args={[0.018, 12, 12]} /><meshBasicMaterial color={RED} /></mesh></Pop>
       )}
       {markers.map((m, i) => (
-        <mesh key={i} position={m.point}><sphereGeometry args={[buttons ? 0.026 : 0.05, 14, 14]} /><meshBasicMaterial color={RED} /></mesh>
+        <Pop key={i} position={m.point}><mesh><sphereGeometry args={[buttons ? 0.026 : 0.05, 14, 14]} /><meshBasicMaterial color={RED} /></mesh></Pop>
       ))}
       <OrbitControls
         ref={controls}

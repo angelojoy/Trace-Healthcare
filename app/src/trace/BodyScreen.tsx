@@ -36,7 +36,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
       <header className="glass mx-3 mt-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 py-3">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           {sel ? (
-            <Button variant="outline" className="h-11 gap-2 rounded-sm px-3 font-mono text-xs tracking-widest uppercase" onClick={zoomOut}>
+            <Button variant="outline" className="h-11 gap-2 rounded-sm px-3 text-sm" onClick={zoomOut}>
               {sel.via === "3d" ? <ZoomOut className="size-5" aria-hidden="true" /> : <ChevronLeft className="size-5" aria-hidden="true" />}
               {sel.via === "3d" ? "Zoom out" : "Back"}
             </Button>
@@ -46,9 +46,9 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
             </Button>
           ) : null}
           <div className="min-w-0">
-            <p className="font-mono text-xs tracking-widest text-highlight">{sel ? "02" : "01"} / 03</p>
-            <h1 className="font-mono text-sm tracking-widest uppercase">{sel ? sel.area : "Tap to log"}</h1>
-            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : "Drag to turn"}</p>
+            <p className="font-mono text-sm tracking-widest text-highlight">{sel ? "02" : "01"} / 03</p>
+            <h1 className="text-sm">{sel ? sel.area : "Tap to log"}</h1>
+            <p className="text-sm text-muted-foreground">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : "Drag to turn"}</p>
           </div>
         </div>
       </header>
@@ -60,7 +60,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
           <ul className="grid grid-cols-2 gap-3">
             {AREAS.map((a) => (
               <li key={a}>
-                <Button variant="outline" className="h-12 w-full justify-start rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => choose({ area: a, via: "list" })}>
+                <Button variant="outline" className="h-12 w-full justify-start rounded-sm text-sm" onClick={() => choose({ area: a, via: "list" })}>
                   {a}
                 </Button>
               </li>
@@ -69,7 +69,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
           </div>
         ) : (
           <CanvasBoundary onError={fail}>
-          <Suspense fallback={<p className="p-5 font-mono text-xs tracking-widest text-muted-foreground uppercase">Loading body</p>}>
+          <Suspense fallback={<p className="p-5 text-sm text-muted-foreground">Loading body</p>}>
             <HologramCanvas
               view={view}
               markers={spots.flatMap((x) => (x.pick ? [{ point: x.pick.point, normal: x.pick.normal }] : []))}
@@ -97,13 +97,13 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
         <div className="flex flex-col gap-2 px-5 pb-4">
           <ul className="flex flex-wrap justify-center gap-2" aria-label="Spots in this log">
             {spots.map((x, i) => (
-              <li key={i} className="flex items-center gap-1 border border-line bg-white pl-3 font-mono text-xs tracking-widest uppercase">
+              <li key={i} className="flex items-center gap-1 border border-line bg-white pl-3 text-sm rounded-lg">
                 <span aria-hidden="true" className="size-2 rounded-full bg-[#d32f2f]" />{x.area}
                 <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${x.area}`} className="size-11" onClick={() => setSpots(spots.filter((_, j) => j !== i))}><X className="size-4" /></Button>
               </li>
             ))}
           </ul>
-          <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => finish(note.trim())}>Continue</Button>
+          <Button size="lg" className="h-12 rounded-sm" onClick={() => finish(note.trim())}>Continue</Button>
         </div>
       )}
 
@@ -117,16 +117,16 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
               onValueChange={(v) => { if (v[0]) { onViewChange(v[0] as BodyView); setPicking(false); } }}
             >
               {(["female", "male", "neutral"] as const).map((b) => (
-                <ToggleGroupItem key={b} value={b} className="h-11 rounded-sm font-mono text-xs tracking-widest uppercase data-pressed:border-highlight data-pressed:bg-highlight/10 data-pressed:text-highlight">{b}</ToggleGroupItem>
+                <ToggleGroupItem key={b} value={b} className="h-11 rounded-sm text-sm data-pressed:border-highlight data-pressed:bg-highlight/10 data-pressed:text-highlight">{b}</ToggleGroupItem>
               ))}
             </ToggleGroup>
           )}
           <div className="flex flex-wrap justify-center gap-2">
-            <Button variant="outline" className="h-11 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { setList(!list); setPicking(false); if (!list) track("list_view_opened"); }}>
+            <Button variant="outline" className="h-11 rounded-sm text-sm" onClick={() => { setList(!list); setPicking(false); if (!list) track("list_view_opened"); }}>
               {list ? "Back to body" : "List view"}
             </Button>
             {!list && (
-              <Button variant="outline" className="h-11 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => setPicking(!picking)}>Change body</Button>
+              <Button variant="outline" className="h-11 rounded-sm text-sm" onClick={() => setPicking(!picking)}>Change body</Button>
             )}
           </div>
         </footer>

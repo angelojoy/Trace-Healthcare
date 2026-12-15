@@ -6,7 +6,7 @@ import { exportBackup, importBackup, wipeLocalData } from "@/lib/data";
 import { loadEntries } from "@/lib/entries";
 import { fileCounts } from "@/lib/files";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 
 type Props = { onBack: () => void; onRestored: () => void };
 
@@ -81,8 +81,8 @@ export function DataScreen({ onBack, onRestored }: Props) {
           <p>If you clear this browser's data or change phone, your logs are lost. Save a backup file now and then.</p>
           <p className="text-sm text-muted-foreground">On iPhone, Safari can clear saved data for sites you don't open for a while. Adding Trace to your Home Screen (Share, then Add to Home Screen) avoids this.</p>
           <div className="flex flex-col gap-2">
-            <Button variant="outline" disabled={busy} className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={save}><Download className="size-4" aria-hidden="true" />Save a backup</Button>
-            <Button variant="outline" disabled={busy} className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => input.current?.click()}><Upload className="size-4" aria-hidden="true" />Restore from a backup</Button>
+            <Button variant="outline" disabled={busy} className="h-12 gap-2 rounded-sm text-sm" onClick={save}><Download className="size-4" aria-hidden="true" />Save a backup</Button>
+            <Button variant="outline" disabled={busy} className="h-12 gap-2 rounded-sm text-sm" onClick={() => input.current?.click()}><Upload className="size-4" aria-hidden="true" />Restore from a backup</Button>
             <input ref={input} type="file" accept="application/json,.json" hidden aria-label="Choose a backup file" onChange={(e) => restore(e.target.files?.[0])} />
           </div>
           <p role="status" className="min-h-5 text-sm text-highlight">{msg}</p>
@@ -93,13 +93,13 @@ export function DataScreen({ onBack, onRestored }: Props) {
           {!confirm ? (
             <>
               <p>Remove all logs, photos and your name from this phone.</p>
-              <Button variant="outline" className="h-12 gap-2 rounded-sm border-destructive font-mono text-xs tracking-widest text-destructive uppercase" onClick={() => setConfirm(true)}><Trash2 className="size-4" aria-hidden="true" />Delete everything</Button>
+              <Button variant="outline" className="h-12 gap-2 rounded-sm border-destructive text-sm text-destructive" onClick={() => setConfirm(true)}><Trash2 className="size-4" aria-hidden="true" />Delete everything</Button>
             </>
           ) : (
             <>
               <p role="alert">This removes all {logs} {logs === 1 ? "log" : "logs"}, every photo and your name from this phone. It can't be undone. Save a backup first if you may want them back.</p>
-              <Button disabled={busy} className="h-12 gap-2 rounded-sm bg-destructive font-mono text-xs tracking-widest text-white uppercase hover:bg-destructive/90" onClick={wipe}><Trash2 className="size-4" aria-hidden="true" />Yes, delete everything</Button>
-              <Button variant="outline" className="h-12 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => setConfirm(false)}>Cancel</Button>
+              <Button disabled={busy} className="h-12 gap-2 rounded-sm bg-destructive text-sm text-white hover:bg-destructive/90" onClick={wipe}><Trash2 className="size-4" aria-hidden="true" />Yes, delete everything</Button>
+              <Button variant="outline" className="h-12 rounded-sm text-sm" onClick={() => setConfirm(false)}>Cancel</Button>
             </>
           )}
         </section>

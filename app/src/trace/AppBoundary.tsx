@@ -12,7 +12,7 @@ export class AppBoundary extends Component<{ children: ReactNode }, { failed: bo
         <div className="glass flex flex-col gap-4 p-6">
           <h1 className="text-2xl font-light">Something went wrong.</h1>
           <p className="text-muted-foreground">Your logs are safe on this phone. Try again, and check your connection if it keeps happening.</p>
-          <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => location.reload()}>Try again</Button>
+          <Button size="lg" className="h-12 rounded-sm" onClick={() => location.reload()}>Try again</Button>
         </div>
       </div>
     );

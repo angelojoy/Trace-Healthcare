@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { relativeDay, severityTone } from "./dates";
 
 const HologramCanvas = lazy(() => import("./HologramCanvas"));
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 const tone = { mild: "bg-severity-mild", moderate: "bg-severity-moderate", severe: "bg-severity-severe" } as const;
 
 function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
@@ -39,22 +39,22 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
       <p className={cap}>Where you marked</p>
       <div className="flex gap-4">
         {canShow && (
-          <button type="button" onClick={() => { setBig(true); track("body_enlarged"); }} aria-label="Enlarge the body to see where you marked" className="relative h-40 w-28 shrink-0 overflow-hidden border border-line bg-white">
+          <button type="button" onClick={() => { setBig(true); track("body_enlarged"); }} aria-label="Enlarge the body to see where you marked" className="relative h-40 w-28 shrink-0 overflow-hidden border border-line bg-white rounded-lg">
             <div className="pointer-events-none size-full">{canvas(false)}</div>
-            <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 font-mono text-xs tracking-widest uppercase">Enlarge</span>
+            <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 text-sm">Enlarge</span>
           </button>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <ul className="flex flex-col gap-2">
             {spots.map((x, i) => (
-              <li key={i} className="flex items-center gap-3 border border-line bg-white px-3 py-2">
+              <li key={i} className="flex items-center gap-3 border border-line bg-white px-3 py-2 rounded-lg">
                 <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-full", x.point ? "bg-[#d32f2f]" : "border border-line")} />
                 <span className="min-w-0 flex-1 truncate text-base font-light">{x.area}</span>
-                <span className="font-mono text-xs tracking-widest uppercase">{x.severity}/10</span>
+                <span className="text-sm">{x.severity}/10</span>
               </li>
             ))}
           </ul>
-          <Button type="button" variant="outline" className="mt-auto h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={onEdit}>
+          <Button type="button" variant="outline" className="mt-auto h-12 gap-2 rounded-sm text-sm" onClick={onEdit}>
             <Pencil className="size-4" aria-hidden="true" />Edit spots
           </Button>
         </div>
@@ -67,16 +67,16 @@ function WhereMarked({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
               <p className={cap}>Where you marked</p>
               <Button type="button" variant="outline" size="icon" aria-label="Close" className="size-11 rounded-sm" onClick={() => setBig(false)}><X className="size-5" /></Button>
             </div>
-            <div className="relative min-h-0 flex-1 overflow-hidden border border-line bg-white">{canvas(true)}</div>
-            <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Drag to turn. Pinch to zoom.</p>
+            <div className="relative min-h-0 flex-1 overflow-hidden border border-line bg-white rounded-lg">{canvas(true)}</div>
+            <p className="text-sm text-muted-foreground">Drag to turn. Pinch to zoom.</p>
             <ul className="flex flex-wrap gap-2">
               {spots.map((x, i) => (
-                <li key={i} className="flex items-center gap-2 border border-line px-3 py-2 font-mono text-xs tracking-widest uppercase">
+                <li key={i} className="flex items-center gap-2 border border-line px-3 py-2 text-sm rounded-lg">
                   <span aria-hidden="true" className={cn("size-3 rounded-full", x.point ? "bg-[#d32f2f]" : "border border-line")} />{x.area} {x.severity}/10
                 </li>
               ))}
             </ul>
-            <Button type="button" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { setBig(false); onEdit(); }}>
+            <Button type="button" className="h-12 gap-2 rounded-sm text-sm" onClick={() => { setBig(false); onEdit(); }}>
               <Pencil className="size-4" aria-hidden="true" />Edit spots
             </Button>
           </div>
@@ -102,8 +102,8 @@ function History({ entry, all, onOpen }: { entry: Entry; all: Entry[]; onOpen: (
         {shown.map((e) => (
           <li key={e.id} className="flex min-w-10 flex-1 flex-col items-center gap-1">
             <span className={cn("grid h-10 w-full place-items-center border bg-white font-mono text-sm", e.id === entry.id ? "border-highlight border-2 text-highlight" : "border-line")}>{sev(e)}</span>
-            <span aria-hidden="true" className={cn("h-1 w-full", tone[severityTone(sev(e))])} />
-            <span className="text-xs text-muted-foreground">{day(e)}</span>
+            <span aria-hidden="true" className={cn("t-grow h-1 w-full", tone[severityTone(sev(e))])} />
+            <span className="text-sm text-muted-foreground">{day(e)}</span>
           </li>
         ))}
       </ol>
@@ -112,7 +112,7 @@ function History({ entry, all, onOpen }: { entry: Entry; all: Entry[]; onOpen: (
           const text = (
             <>
               <span>{day(e)}, {time(e)}{e.id === entry.id ? " · this log" : ""}</span>
-              <span className="font-mono text-xs tracking-widest uppercase">{severityWord(sev(e))} {sev(e)}/10</span>
+              <span className="text-sm">{severityWord(sev(e))} {sev(e)}/10</span>
             </>
           );
           return (
@@ -139,9 +139,9 @@ function Thumb({ rec, onRemove }: { rec: FileRec; onRemove: () => void }) {
     return () => URL.revokeObjectURL(u);
   }, [rec]);
   return (
-    <li className="relative size-24 border border-line">
+    <li className="relative size-24 border border-line rounded-lg">
       {url ? <img src={url} alt={`Attached: ${rec.name}`} className="size-full object-cover" /> : (
-        <div className="grid size-full place-items-center p-2 text-center text-muted-foreground"><FileText className="size-6" /><span className="line-clamp-2 text-xs break-all">{rec.name}</span></div>
+        <div className="grid size-full place-items-center p-2 text-center text-muted-foreground"><FileText className="size-6" /><span className="line-clamp-2 text-sm break-all">{rec.name}</span></div>
       )}
       <Button type="button" variant="outline" size="icon" aria-label={`Remove ${rec.name}`} onClick={onRemove} className="absolute -top-3 -right-3 size-11 rounded-sm bg-background">
         <X className="size-4" />
@@ -188,7 +188,7 @@ export function EntryScreen({ entry, all, onOpen, onBack, onShare, onDelete, onE
         <Button variant="outline" size="icon" aria-label="Back" className="size-11 rounded-sm" onClick={onBack}><ChevronLeft className="size-5" /></Button>
         <div>
           <h1 className="text-xl leading-tight font-light">{entry.area}</h1>
-          <p className="flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
+          <p className="flex items-center gap-2 text-sm">
             <span aria-hidden="true" className={cn("size-2", tone[severityTone(entry.severity)])} />
             {entry.severity}/10 <span className="text-muted-foreground">· {relativeDay(entry.createdAt)}</span>
           </p>
@@ -241,7 +241,7 @@ export function EntryScreen({ entry, all, onOpen, onBack, onShare, onDelete, onE
               <Label htmlFor="follow" className={cap}>Follow-up date (optional)</Label>
               <Input id="follow" type="date" min={new Date().toLocaleDateString("en-CA")} value={followUp} onChange={(e) => { setFollowUp(e.target.value); save({ followUp: e.target.value || undefined }); }} onBlur={() => followUp && track("follow_up_set")} className="h-12 rounded-sm" />
               {followUp && (
-                <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => {
+                <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm text-sm" onClick={() => {
                   const a = document.createElement("a");
                   a.href = URL.createObjectURL(followUpIcs(entry.id, followUp));
                   a.download = "trace-follow-up.ics";
@@ -261,22 +261,22 @@ export function EntryScreen({ entry, all, onOpen, onBack, onShare, onDelete, onE
             </ul>
           )}
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" className="h-12 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => photoInput.current?.click()}><Camera className="size-4" />Take photo</Button>
-            <Button type="button" variant="outline" className="h-12 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => fileInput.current?.click()}><Upload className="size-4" />Upload file</Button>
+            <Button type="button" variant="outline" className="h-12 rounded-sm text-sm" onClick={() => photoInput.current?.click()}><Camera className="size-4" />Take photo</Button>
+            <Button type="button" variant="outline" className="h-12 rounded-sm text-sm" onClick={() => fileInput.current?.click()}><Upload className="size-4" />Upload file</Button>
           </div>
           <input ref={photoInput} type="file" accept="image/*" capture="environment" hidden aria-label="Take a photo" onChange={(e) => { attach(e.target.files, "photo"); e.target.value = ""; }} />
           <input ref={fileInput} type="file" accept="image/*,application/pdf" multiple hidden aria-label="Choose files" onChange={(e) => { attach(e.target.files, "upload"); e.target.value = ""; }} />
           {fileError && <p role="alert" className="text-sm text-destructive">Couldn't save that file on this phone. Check that you have storage space and try again.</p>}
-          <p className="text-xs text-muted-foreground">Everything here is saved on this phone as you type.</p>
+          <p className="text-sm text-muted-foreground">Everything here is saved on this phone as you type.</p>
         </div>
           </div>
         </section>
 
         <section aria-label="Delete" className="flex flex-col items-start gap-1 px-1">
-          <Button type="button" variant="ghost" onClick={onDelete} className="h-11 gap-2 font-mono text-xs tracking-widest text-destructive uppercase underline underline-offset-4 hover:text-destructive">
+          <Button type="button" variant="ghost" onClick={onDelete} className="h-11 gap-2 text-sm text-destructive underline underline-offset-4 hover:text-destructive">
             <Trash2 className="size-4" />Delete this log
           </Button>
-          <p className="glass px-3 py-2 text-xs text-muted-foreground">You can undo for a few seconds. After that, the log and its photos are gone from this phone.</p>
+          <p className="glass px-3 py-2 text-sm text-muted-foreground">You can undo for a few seconds. After that, the log and its photos are gone from this phone.</p>
         </section>
       </div>
     </div>

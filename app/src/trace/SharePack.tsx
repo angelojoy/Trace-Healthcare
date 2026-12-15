@@ -6,7 +6,7 @@ import type { Entry } from "@/lib/entries";
 import { listFiles, type FileRec } from "@/lib/files";
 import { buildPdf, summaryText, visitDay, type PackOptions } from "@/lib/sharepack";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 
 function Row({ id, label, detail, checked, onChange, locked }: { id: string; label: string; detail?: string; checked: boolean; onChange: (v: boolean) => void; locked?: boolean }) {
   return (
@@ -125,10 +125,10 @@ export function SharePack({ entry, others, name, onBack }: Props) {
         <div className="glass flex flex-col gap-3 p-5">
           <p className="text-sm text-muted-foreground">Nothing is sent until you choose where. The PDF is made on this phone.</p>
           {canShareFiles && (
-            <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{busy ? "Making PDF" : "Share"}</Button>
+            <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm">{busy ? "Making PDF" : "Share"}</Button>
           )}
-          <Button size="lg" variant={canShareFiles ? "outline" : "default"} disabled={busy} onClick={() => run("download")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{canShareFiles || !busy ? "Save PDF" : "Making PDF"}</Button>
-          <Button variant="ghost" onClick={copy} className="h-11 font-mono underline underline-offset-4">Copy summary</Button>
+          <Button size="lg" variant={canShareFiles ? "outline" : "default"} disabled={busy} onClick={() => run("download")} className="h-12 rounded-sm">{canShareFiles || !busy ? "Save PDF" : "Making PDF"}</Button>
+          <Button variant="ghost" onClick={copy} className="h-11 underline underline-offset-4">Copy summary</Button>
           <p role="status" className="min-h-5 text-sm text-highlight">{status}</p>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

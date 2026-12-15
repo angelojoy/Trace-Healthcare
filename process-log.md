@@ -2,6 +2,15 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-15 — 05 Hi-fi: design pass C (look and feel)
+- **What we did:** Sentence case instead of monospace capitals, the real body on the Welcome screen instead of the helix, one control radius, micro-animations (screen slides, marker pop, severity nudge, history bars, button press), all off under Reduce Motion.
+- **Why:** Audit items D5, D6, D14 and the motion plan, approved by the user.
+- **Decisions:** `[decision]` Design pass C. **Decided by:** me approved; AI built. Link: `decisions/0017-design-pass-c-sentence-case-welcome-motion.md`.
+- **What failed:** `[failure]` I told the user the failing "tap chest" test was flaky because the body rotates. It was not: my test tapped at the neck, not the chest. Fixed the coordinate; the claim was a guess I did not check. `[learning]` Diagnose a failing test before labelling it flaky. `[learning]` Putting the body on Welcome loads the 3D code earlier, so the "offline" test no longer fails the way it did (the body is already loaded); the test now blocks the 3D file instead.
+- **Evidence:** `[metric]` 26/27 e2e (the 27th needs an analytics key), 10/10 layout checks, 13 unit tests, reduced-motion check passes. No real users yet.
+- **Tools used / where AI helped (and what a human verified):** Claude wrote and tested the changes. A human has not seen pass C on a phone.
+- **Artifacts saved in:** `decisions/0017`, `design/03-prototype/screenshots/2026-12-12-audit/after-C-*`
+
 ## 2026-12-14 — 05 Hi-fi: design pass B (simplify)
 - **What we did:** Pass A was merged by the user (PR #17). Built pass B: stats row replaced by one sentence, "Recent" renamed "Earlier" and no longer repeats the last log, GP visit fields collapsed into one section, a labelled History strip, Edit spots beside the body, one always-visible Next on the note step.
 - **Why:** The audit found clutter and repetition (D4, D7 to D10).

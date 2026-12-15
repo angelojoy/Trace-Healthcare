@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { hasWebGL } from "./areas";
 import { CanvasBoundary } from "./CanvasBoundary";
 
-const DnaMark = lazy(() => import("./DnaMark"));
+const HologramCanvas = lazy(() => import("./HologramCanvas"));
 
 /** The calm glow shown while the 3D helix loads, and when 3D is not available. */
 function GlowFallback() {
@@ -24,17 +24,19 @@ export function WelcomeScreen({ onLog, onOpen, hasLogs }: { onLog: () => void; o
   const [gl, setGl] = useState(() => hasWebGL());
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-6 pb-5">
-      <header className="flex items-center justify-between font-mono text-xs tracking-widest uppercase">
-        <span>Trace</span>
-        <span className="text-muted-foreground">Ireland</span>
+      <header className="flex items-center justify-between text-sm">
+        <span className="rounded-lg bg-white px-3 py-1">Trace</span>
+        <span className="rounded-lg bg-white px-3 py-1 text-muted-foreground">Ireland</span>
       </header>
 
       <div className="glass flex flex-1 flex-col items-center justify-center gap-6 px-6 py-6 text-center">
-        <div className="grid h-72 w-full max-w-80 place-items-center [@media(max-height:560px)]:hidden">
+        <div className="grid h-72 w-full max-w-80 place-items-center [@media(max-height:560px)]:hidden" role="img" aria-label="A body you will tap to show where it hurts">
           {gl ? (
             <CanvasBoundary onError={() => setGl(false)} fallback={<GlowFallback />}>
               <Suspense fallback={<GlowFallback />}>
-                <DnaMark onFail={() => setGl(false)} />
+                <div className="pointer-events-none size-full" aria-hidden="true">
+                  <HologramCanvas view="neutral" focus={null} markers={[]} still buttons={false} onPick={() => {}} onFail={() => setGl(false)} />
+                </div>
               </Suspense>
             </CanvasBoundary>
           ) : (
@@ -48,12 +50,11 @@ export function WelcomeScreen({ onLog, onOpen, hasLogs }: { onLog: () => void; o
       </div>
 
       <div className="flex flex-col gap-3">
-        <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={onLog}>Log symptom</Button>
+        <Button size="lg" className="h-12 rounded-sm" onClick={onLog}>Log symptom</Button>
         {hasLogs && (
-          <Button size="lg" variant="outline" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={onOpen}>Open my logs</Button>
+          <Button size="lg" variant="outline" className="h-12 rounded-sm" onClick={onOpen}>Open my logs</Button>
         )}
-        <p className="text-center text-sm text-muted-foreground">Your symptom notes stay on this phone.</p>
-        <p className="text-center text-sm text-muted-foreground">Test version. We measure how the app is used (which screens, how long, whether it worked), never what you log or write.</p>
+        <p className="glass px-4 py-3 text-center text-sm">Your notes stay on this phone. This test version counts which screens are used, never what you log or write.</p>
       </div>
     </div>
   );

@@ -98,9 +98,18 @@ export function TraceApp() {
     track("body_changed");
   };
 
+  // Screens slide in from the right when you go deeper and from the left when you go up, matching the Back button. Same-level steps fade.
+  const stepKey = step.name + ("id" in step ? step.id : "");
+  const motion = useRef({ key: stepKey, level: LEVEL[step.name], cls: "" });
+  if (motion.current.key !== stepKey) {
+    const lvl = LEVEL[step.name];
+    motion.current = { key: stepKey, level: lvl, cls: lvl > motion.current.level ? "t-slide-fwd" : lvl < motion.current.level ? "t-slide-back" : "t-fade" };
+  }
+
   return (
     <div className="relative isolate mx-auto flex h-dvh max-w-md flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-foreground">
       <PixelBackground />
+      <div key={stepKey} className={"flex min-h-0 flex-1 flex-col " + motion.current.cls}>
       {step.name === "welcome" && <WelcomeScreen hasLogs={entries.length > 0} onOpen={() => { track("welcome_open_logs"); setStep({ name: "home" }); }} onLog={() => { track("welcome_log_symptom"); if (profile) startLog("welcome"); else setStep({ name: "profile" }); }} />}
 
       {step.name === "profile" && (
@@ -203,13 +212,14 @@ export function TraceApp() {
           {tab === "browse" && <BrowseScreen entries={entries} query={query} onQuery={setQuery} onOpen={(id) => setStep({ name: "entry", id })} />}
           {undo && (
             <div role="status" className="absolute inset-x-4 bottom-24 z-30 flex items-center justify-between gap-3 rounded-sm border border-highlight bg-background px-4 py-1 shadow-lg">
-              <span className="font-mono text-xs tracking-widest uppercase">Deleted {undo.area}</span>
-              <Button variant="ghost" onClick={undoDelete} className="h-11 rounded-sm font-mono text-xs tracking-widest text-highlight uppercase underline underline-offset-4">Undo</Button>
+              <span className="text-sm">Deleted {undo.area}</span>
+              <Button variant="ghost" onClick={undoDelete} className="h-11 rounded-sm text-sm text-highlight underline underline-offset-4">Undo</Button>
             </div>
           )}
           <BottomNav tab={tab} onTab={(t) => { setSaved(false); setTab(t); track("tab_changed", { tab: t }); }} onLog={() => startLog(tab)} />
         </div>
       )}
+      </div>
     </div>
   );
 }
