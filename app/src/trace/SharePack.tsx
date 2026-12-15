@@ -1,17 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, FileText } from "lucide-react";
+import { ChevronLeft, FileText, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import type { Entry } from "@/lib/entries";
 import { listFiles, type FileRec } from "@/lib/files";
 import { buildPdf, summaryText, visitDay, type PackOptions } from "@/lib/sharepack";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 
 function Row({ id, label, detail, checked, onChange, locked }: { id: string; label: string; detail?: string; checked: boolean; onChange: (v: boolean) => void; locked?: boolean }) {
+  if (locked) {
+    return (
+      <div className="flex min-h-12 items-center gap-3 border-b border-line py-2">
+        <Check aria-hidden="true" className="size-5 shrink-0 text-highlight" />
+        <span className="flex min-w-0 flex-col">
+          <span className="break-words">{label}</span>
+          {detail && <span className="text-sm break-words text-muted-foreground">{detail}</span>}
+        </span>
+      </div>
+    );
+  }
   return (
     <label htmlFor={id} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line py-2">
-      <input id={id} type="checkbox" checked={checked} disabled={locked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-[var(--highlight)]" />
+      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-[var(--highlight)]" />
       <span className="flex min-w-0 flex-col">
         <span className="break-words">{label}</span>
         {detail && <span className="text-sm break-words text-muted-foreground">{detail}</span>}
@@ -125,10 +136,10 @@ export function SharePack({ entry, others, name, onBack }: Props) {
         <div className="glass flex flex-col gap-3 p-5">
           <p className="text-sm text-muted-foreground">Nothing is sent until you choose where. The PDF is made on this phone.</p>
           {canShareFiles && (
-            <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{busy ? "Making PDF" : "Share"}</Button>
+            <Button size="lg" disabled={busy} onClick={() => run("share")} className="h-12 rounded-sm">{busy ? "Making PDF" : "Share"}</Button>
           )}
-          <Button size="lg" variant={canShareFiles ? "outline" : "default"} disabled={busy} onClick={() => run("download")} className="h-12 rounded-sm font-mono tracking-widest uppercase">{canShareFiles || !busy ? "Save PDF" : "Making PDF"}</Button>
-          <Button variant="ghost" onClick={copy} className="h-11 font-mono underline underline-offset-4">Copy summary</Button>
+          <Button size="lg" variant={canShareFiles ? "outline" : "default"} disabled={busy} onClick={() => run("download")} className="h-12 rounded-sm">{canShareFiles || !busy ? "Save PDF" : "Making PDF"}</Button>
+          <Button variant="ghost" onClick={copy} className="h-11 underline underline-offset-4">Copy summary</Button>
           <p role="status" className="min-h-5 text-sm text-highlight">{status}</p>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </div>

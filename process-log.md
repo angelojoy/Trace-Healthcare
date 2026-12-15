@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-15 — 05 Hi-fi: design pass D (polish) and end of the design pass
+- **What we did:** Removed the step counter and showed the drag hint only until the first touch, plain tick for always-included Share items, clearer Browse wording, neutral GP placeholder, outline location button, full-width body choice on Profile.
+- **Why:** Remaining audit items D11 to D13, D15 to D17.
+- **Decisions:** `[decision]` Design pass D. **Decided by:** me approved the audit; AI built. Link: `decisions/0018-design-pass-d-polish.md`.
+- **What failed:** none new. The e2e tap coordinates had to move because the Body header got shorter, which is expected, not a defect.
+- **What we learned:** `[learning]` Anything that tests by screen position breaks when a header changes height; tap by area, not by pixel, if this grows.
+- **Evidence:** `[metric]` 26/27 e2e (the 27th needs an analytics key), 10/10 layout checks, 13 unit tests. `[research]` Still AI review only: no real users have seen passes A to D.
+- **Next:** merge, then test the new build with 2 to 3 real people (`research/usability-test-script.md`), compare PostHog before and after, then write the case study.
+- **Tools used / where AI helped (and what a human verified):** Claude wrote and tested the changes. A human has not seen pass D on a phone.
+- **Artifacts saved in:** `decisions/0018`, `design/03-prototype/screenshots/2026-12-12-audit/after-D-*`
+
+## 2026-12-15 — 05 Hi-fi: design pass C (look and feel)
+- **What we did:** Sentence case instead of monospace capitals, the real body on the Welcome screen instead of the helix, one control radius, micro-animations (screen slides, marker pop, severity nudge, history bars, button press), all off under Reduce Motion.
+- **Why:** Audit items D5, D6, D14 and the motion plan, approved by the user.
+- **Decisions:** `[decision]` Design pass C. **Decided by:** me approved; AI built. Link: `decisions/0017-design-pass-c-sentence-case-welcome-motion.md`.
+- **What failed:** `[failure]` I told the user the failing "tap chest" test was flaky because the body rotates. It was not: my test tapped at the neck, not the chest. Fixed the coordinate; the claim was a guess I did not check. `[learning]` Diagnose a failing test before labelling it flaky. `[learning]` Putting the body on Welcome loads the 3D code earlier, so the "offline" test no longer fails the way it did (the body is already loaded); the test now blocks the 3D file instead.
+- **Evidence:** `[metric]` 26/27 e2e (the 27th needs an analytics key), 10/10 layout checks, 13 unit tests, reduced-motion check passes. No real users yet.
+- **Tools used / where AI helped (and what a human verified):** Claude wrote and tested the changes. A human has not seen pass C on a phone.
+- **Artifacts saved in:** `decisions/0017`, `design/03-prototype/screenshots/2026-12-12-audit/after-C-*`
+
+## 2026-12-14 — 05 Hi-fi: design pass B (simplify)
+- **What we did:** Pass A was merged by the user (PR #17). Built pass B: stats row replaced by one sentence, "Recent" renamed "Earlier" and no longer repeats the last log, GP visit fields collapsed into one section, a labelled History strip, Edit spots beside the body, one always-visible Next on the note step.
+- **Why:** The audit found clutter and repetition (D4, D7 to D10).
+- **Decisions:** `[decision]` Design pass B. **Decided by:** me approved the audit; AI proposed. Link: `decisions/0016-design-pass-b-simplify-summary-log-note.md`.
+- **What failed:** `[failure]` My audit finding D10 was wrong: I assumed "Not now" cancelled the spot without reading the code. It skipped the note, and the real defect was that Next was hidden until you typed. Check the code before writing a finding. `[failure]` Opening PRs is blocked since the repo moved; the user opens and merges them.
+- **Evidence:** `[metric]` 25/27 e2e (flaky tap, analytics needs a key), 10/10 layout checks, 13 unit tests. No real users yet.
+- **Tools used / where AI helped (and what a human verified):** Claude wrote and tested the code. A human merged pass A and has not yet seen pass B on a phone.
+- **Artifacts saved in:** `decisions/0016`, `design/04-design-audit.md`, `design/03-prototype/screenshots/2026-12-12-audit/after-B-*`
+
 ## 2026-12-12 — 05 Hi-fi: design audit and pass A
 - **What we did:** Audited every screen against the reference apps and taste.md (`design/04-design-audit.md`, 17 findings), the user approved all recommendations, then built pass A: Severity footer and word, Summary reordered, Log button in the nav.
 - **Why:** The user asked if the app was clean, intuitive and referenced against Apple Health and others. `[learning]` The audit found defects I had introduced last round (Next cut off on Severity; three layers over Summary), which the functional tests did not catch because they check that things exist, not how the screen looks.

@@ -24,3 +24,6 @@ One short file per important decision. They show the thinking behind the design,
 | 0013 | Finer body areas, start date, history and follow-up | 2026-12-09 | AI proposed |
 | 0014 | Emergency line, offline fallback, Find GP wording | 2026-12-09 | AI proposed; user approved |
 | 0015 | Design pass A: severity, summary and navigation defects | 2026-12-12 | me approved; AI proposed |
+| 0016 | Design pass B: simplify Summary, the log screen and the note step | 2026-12-14 | me approved; AI proposed |
+| 0017 | Design pass C: sentence case, real body on Welcome, one control radius, micro-animations | 2026-12-15 | me approved; AI proposed |
+| 0018 | Design pass D: polish | 2026-12-15 | me approved; AI proposed |

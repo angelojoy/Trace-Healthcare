@@ -7,12 +7,12 @@ import { loadFeedback, saveFeedback } from "@/lib/feedback";
 import { FeedbackCard } from "./FeedbackCard";
 import { isThisMonth, relativeDay, severityTone } from "./dates";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 const tone = { mild: "bg-severity-mild", moderate: "bg-severity-moderate", severe: "bg-severity-severe" } as const;
 
 export function SeverityTag({ value }: { value: number }) {
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-xs tracking-widest uppercase">
+    <span className="inline-flex items-center gap-2 text-sm tabular-nums">
       <span aria-hidden="true" className={cn("size-2", tone[severityTone(value)])} />
       {value}/10
     </span>
@@ -35,6 +35,8 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
   }, [saved]);
   const month = entries.filter((e) => isThisMonth(e.createdAt)).length;
   const visits = entries.filter(hasVisit).length;
+  const summaryLine = `${month} ${month === 1 ? "log" : "logs"} this month${visits ? `, ${visits} with a GP visit` : ""}.`;
+  const earlier = entries.slice(1, 6);
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -53,14 +55,14 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
           <section className="bracket flex flex-col gap-4 px-5 py-8">
             <h2 className="text-2xl leading-tight font-light">Nothing logged yet.</h2>
             <p className="text-muted-foreground">Tap where it hurts. It takes about ten seconds.</p>
-            <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={onLog}>Log your first symptom</Button>
+            <Button size="lg" className="h-12 rounded-sm" onClick={onLog}>Log your first symptom</Button>
           </section>
         ) : (
           <>
             <button type="button" onClick={() => onOpen(last.id)} aria-label={`Last logged: ${last.area}. Open details`} className="bracket flex flex-col gap-2 px-5 py-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex w-full items-center justify-between">
                 <p className={cap}>Last logged</p>
-                <span role="status" className={cn("inline-flex items-center gap-1 font-mono text-xs tracking-widest text-highlight uppercase transition-opacity duration-300 motion-reduce:transition-none", showSaved ? "opacity-100" : "opacity-0")}>
+                <span role="status" className={cn("inline-flex items-center gap-1 text-sm text-highlight transition-opacity duration-300 motion-reduce:transition-none", showSaved ? "opacity-100" : "opacity-0")}>
                   {showSaved && <><Check className="size-4" aria-hidden="true" />Saved</>}
                 </span>
               </div>
@@ -70,21 +72,17 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
                 <span className={cap}>{relativeDay(last.createdAt)}</span>
               </div>
               {last.note && <p className="text-muted-foreground">{last.note}</p>}
-              {!hasVisit(last) && <p className="font-mono text-xs tracking-widest text-highlight uppercase">Add GP visit details →</p>}
+              {!hasVisit(last) && <p className="text-sm text-highlight">Add GP visit details →</p>}
             </button>
 
             {(fb === "open" || fbOpen) && <FeedbackCard onClose={() => { setFbOpen(false); setFb(loadFeedback()); }} />}
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>This month</p><p className="text-2xl font-light">{month}</p></div>
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>Visits</p><p className="text-2xl font-light">{visits}</p></div>
-              <div className="bracket flex flex-col gap-1 px-3 py-3"><p className={cap}>All logs</p><p className="text-2xl font-light">{entries.length}</p></div>
-            </div>
+            <p className="glass px-5 py-3 text-base">{summaryLine}</p>
 
-            <section aria-label="Recent" className="glass flex flex-col gap-3 p-5">
-              <h2 className={cap}>Recent</h2>
+            {earlier.length > 0 && <section aria-label="Earlier" className="glass flex flex-col gap-3 p-5">
+              <h2 className={cap}>Earlier</h2>
               <ul className="flex flex-col gap-3">
-                {entries.slice(0, 5).map((e) => (
+                {earlier.map((e) => (
                   <li key={e.id}>
                     <button type="button" onClick={() => onOpen(e.id)} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-line pb-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <span className="flex flex-col gap-1">
@@ -96,9 +94,9 @@ export function SummaryScreen({ name, entries, saved, onLog, onOpen, onData }: P
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
             {fb === "dismissed" && !fbOpen && (
-              <Button variant="ghost" onClick={() => { saveFeedback("open"); setFb("open"); }} className="self-start font-mono text-xs underline underline-offset-4">Share feedback on this test</Button>
+              <Button variant="ghost" onClick={() => { saveFeedback("open"); setFb("open"); }} className="self-start rounded-lg bg-white px-3 text-sm underline underline-offset-4">Share feedback on this test</Button>
             )}
           </>
         )}

@@ -15,7 +15,7 @@ const SR = (() => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 })();
 
-const label = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const label = "text-sm text-muted-foreground";
 
 type Props = {
   area: string;
@@ -26,10 +26,9 @@ type Props = {
   onRemoveOther: (i: number) => void;
   onAddAnother: () => void;
   onSubmit: (note: string) => void;
-  onSkip: () => void;
 };
 
-export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit, onSkip }: Props) {
+export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, onAddAnother, onSubmit }: Props) {
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
 
@@ -67,7 +66,7 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
       {others.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Other spots in this log">
           {others.map((o, i) => (
-            <li key={i} className="flex items-center gap-1 border border-line pl-3 font-mono text-xs tracking-widest uppercase">
+            <li key={i} className="flex items-center gap-1 border border-line pl-3 text-sm rounded-lg">
               <span aria-hidden="true" className="size-2 rounded-full bg-[#d32f2f]" />{o}
               <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${o}`} className="size-11" onClick={() => onRemoveOther(i)}><X className="size-4" /></Button>
             </li>
@@ -89,18 +88,13 @@ export function NoteSheet({ area, note, onNote: setNote, others, onRemoveOther, 
             </Button>
           )}
         </div>
-        {listening && <p className="font-mono text-xs tracking-widest text-highlight uppercase" aria-live="polite">Listening</p>}
+        {listening && <p className="text-sm text-highlight" aria-live="polite">Listening</p>}
       </div>
-      <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm font-mono text-xs tracking-widest uppercase" onClick={() => { rec.current?.stop(); onAddAnother(); }}>
+      <Button type="button" variant="outline" className="h-12 gap-2 rounded-sm text-sm" onClick={() => { rec.current?.stop(); onAddAnother(); }}>
         <Plus className="size-4" aria-hidden="true" />Add another spot
       </Button>
-      {note.trim() && (
-        <Button size="lg" className="h-12 rounded-sm font-mono tracking-widest uppercase" onClick={() => { rec.current?.stop(); track("note_added", { length: note.trim().length }); onSubmit(note.trim()); }}>
-          Next
-        </Button>
-      )}
-      <Button variant="ghost" className="h-11 font-mono underline underline-offset-4" onClick={() => { rec.current?.stop(); onSkip(); }}>
-        Not now
+      <Button size="lg" className="h-12 rounded-sm" onClick={() => { rec.current?.stop(); if (note.trim()) track("note_added", { length: note.trim().length }); onSubmit(note.trim()); }}>
+        Next
       </Button>
     </section>
   );

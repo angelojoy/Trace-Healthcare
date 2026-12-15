@@ -24,7 +24,7 @@ export function SeverityScreen({ areas, initial, initialStarted, onBack, onClose
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-4 pb-4">
       <header className="grid grid-cols-[44px_1fr_44px] items-center">
         <Button variant="outline" size="icon" aria-label="Back" className="size-11 rounded-sm" onClick={onBack}><ChevronLeft className="size-5" /></Button>
-        <h1 className="text-center font-mono text-sm tracking-widest uppercase">Severity</h1>
+        <h1 className="text-center text-sm">Severity</h1>
         <Button variant="outline" size="icon" aria-label="Close" className="size-11 rounded-sm" onClick={onClose}><X className="size-5" /></Button>
       </header>
 
@@ -36,13 +36,13 @@ export function SeverityScreen({ areas, initial, initialStarted, onBack, onClose
 
       {areas.map((area, i) => (
         <div key={i} className="glass flex flex-col gap-3 px-5 py-4">
-          {many && <p className="font-mono text-xs tracking-widest uppercase">{area}</p>}
-          <p className="text-center font-mono text-5xl leading-none" aria-live="polite" aria-label={`${levels[i]} out of 10`}>
+          {many && <p className="text-sm">{area}</p>}
+          <p key={levels[i]} className="t-bump text-center font-mono text-5xl leading-none" aria-live="polite" aria-label={`${levels[i]} out of 10`}>
             {levels[i]}<span className="ml-2 text-xl text-muted-foreground">/ 10</span>
           </p>
-          <p className="text-center text-lg capitalize" aria-hidden="true">{severityWord(levels[i])}</p>
+          <p key={severityWord(levels[i])} className="t-fade text-center text-lg capitalize" aria-hidden="true">{severityWord(levels[i])}</p>
           <Slider min={1} max={10} step={1} value={levels[i]} onValueChange={(x) => set(i, x as number)} aria-label={`Severity from 1 to 10${many ? `, ${area}` : ""}`} />
-          <div className="flex justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
+          <div className="flex justify-between text-sm text-muted-foreground">
             <span>1 · Barely there</span><span>10 · Worst</span>
           </div>
         </div>
@@ -55,7 +55,7 @@ export function SeverityScreen({ areas, initial, initialStarted, onBack, onClose
       )}
 
       <div className="glass flex flex-col gap-2 px-5 py-4">
-        <Label htmlFor="started" className="font-mono text-xs tracking-widest text-muted-foreground uppercase">When did it start? (optional)</Label>
+        <Label htmlFor="started" className="text-sm text-muted-foreground">When did it start? (optional)</Label>
         <select id="started" value={when} onChange={(e) => setWhen(e.target.value)} className="h-12 w-full rounded-sm border border-input bg-white px-3 text-base">
           <option value="today">Today</option>
           <option value="1">Yesterday</option>
@@ -70,7 +70,7 @@ export function SeverityScreen({ areas, initial, initialStarted, onBack, onClose
 
     </div>
     <div className="shrink-0 px-5 pt-2 pb-5">
-      <Button size="lg" className="h-12 w-full rounded-sm font-mono tracking-widest uppercase" onClick={() => onNext(levels, startedAt)}>Next</Button>
+      <Button size="lg" className="h-12 w-full rounded-sm" onClick={() => onNext(levels, startedAt)}>Next</Button>
     </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { fileCounts } from "@/lib/files";
 import { relativeDay } from "./dates";
 import { SeverityTag } from "./SummaryScreen";
 
-const cap = "font-mono text-xs tracking-widest text-muted-foreground uppercase";
+const cap = "text-sm text-muted-foreground";
 
 const haystack = (e: Entry) => [e.area, e.note, e.gp, e.gpSaid, `${e.severity}/10`, severityWord(e.severity)].filter(Boolean).join(" ").toLowerCase();
 
@@ -70,7 +70,7 @@ export function BrowseScreen({ entries, query, onQuery, onOpen }: Props) {
           )}
         </div>
         {q && (
-          <p className={cap + " w-fit bg-white px-2 py-1"} aria-live="polite">
+          <p className={cap + " w-fit rounded-lg bg-white px-3 py-1"} aria-live="polite">
             {shown.length} {shown.length === 1 ? "result" : "results"}
             {oldest ? ` · first ${relativeDay(oldest.createdAt)}` : ""}
           </p>
@@ -85,11 +85,11 @@ export function BrowseScreen({ entries, query, onQuery, onOpen }: Props) {
         ) : (
           groups.map((g) => (
             <section key={g.label} aria-label={g.label} className="flex flex-col gap-3">
-              <h2 className={cap + " w-fit bg-white px-2 py-1"}>{g.label}</h2>
+              <h2 className={cap + " w-fit rounded-lg bg-white px-3 py-1"}>{g.label}</h2>
               <ul className="flex flex-col gap-3">
                 {g.items.map((e) => {
                   const files = counts[e.id] ?? 0;
-                  const detail = [e.gp?.trim() || (e.gpSaid || e.visitDate ? "GP visit" : "No visit"), files ? `${files} ${files === 1 ? "file" : "files"}` : ""].filter(Boolean).join(" · ");
+                  const detail = [e.gp?.trim() || (e.gpSaid || e.visitDate ? "GP visit" : "No GP visit yet"), files ? `${files} ${files === 1 ? "file" : "files"}` : ""].filter(Boolean).join(" · ");
                   const snippet = q ? (e.gpSaid && matches({ ...e, note: "", area: "", gp: "" }, q) ? e.gpSaid : e.note) : "";
                   return (
                     <li key={e.id}>
