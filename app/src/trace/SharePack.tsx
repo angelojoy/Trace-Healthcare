@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, FileText } from "lucide-react";
+import { ChevronLeft, FileText, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 import type { Entry } from "@/lib/entries";
@@ -9,9 +9,20 @@ import { buildPdf, summaryText, visitDay, type PackOptions } from "@/lib/sharepa
 const cap = "text-sm text-muted-foreground";
 
 function Row({ id, label, detail, checked, onChange, locked }: { id: string; label: string; detail?: string; checked: boolean; onChange: (v: boolean) => void; locked?: boolean }) {
+  if (locked) {
+    return (
+      <div className="flex min-h-12 items-center gap-3 border-b border-line py-2">
+        <Check aria-hidden="true" className="size-5 shrink-0 text-highlight" />
+        <span className="flex min-w-0 flex-col">
+          <span className="break-words">{label}</span>
+          {detail && <span className="text-sm break-words text-muted-foreground">{detail}</span>}
+        </span>
+      </div>
+    );
+  }
   return (
     <label htmlFor={id} className="flex min-h-12 cursor-pointer items-center gap-3 border-b border-line py-2">
-      <input id={id} type="checkbox" checked={checked} disabled={locked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-[var(--highlight)]" />
+      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-[var(--highlight)]" />
       <span className="flex min-w-0 flex-col">
         <span className="break-words">{label}</span>
         {detail && <span className="text-sm break-words text-muted-foreground">{detail}</span>}

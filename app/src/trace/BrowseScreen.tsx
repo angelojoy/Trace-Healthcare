@@ -89,7 +89,7 @@ export function BrowseScreen({ entries, query, onQuery, onOpen }: Props) {
               <ul className="flex flex-col gap-3">
                 {g.items.map((e) => {
                   const files = counts[e.id] ?? 0;
-                  const detail = [e.gp?.trim() || (e.gpSaid || e.visitDate ? "GP visit" : "No visit"), files ? `${files} ${files === 1 ? "file" : "files"}` : ""].filter(Boolean).join(" · ");
+                  const detail = [e.gp?.trim() || (e.gpSaid || e.visitDate ? "GP visit" : "No GP visit yet"), files ? `${files} ${files === 1 ? "file" : "files"}` : ""].filter(Boolean).join(" · ");
                   const snippet = q ? (e.gpSaid && matches({ ...e, note: "", area: "", gp: "" }, q) ? e.gpSaid : e.note) : "";
                   return (
                     <li key={e.id}>

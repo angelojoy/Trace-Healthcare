@@ -120,7 +120,7 @@ export function GpScreen() {
             ) : (
               <>
                 <p>Sort the list by distance from you. Your location stays on this phone.</p>
-                <Button className="h-12 rounded-sm" onClick={locate} disabled={loc === "asking"}>
+                <Button variant="outline" className="h-12 rounded-sm" onClick={locate} disabled={loc === "asking"}>
                   <MapPin className="size-4" />{loc === "asking" ? "Finding you" : "Use my location"}
                 </Button>
                 {(loc === "unavailable" || loc === "timeout") && <p role="alert" className="text-sm text-muted-foreground">{LOC_MESSAGE[loc]}</p>}

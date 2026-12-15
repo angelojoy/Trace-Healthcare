@@ -30,6 +30,7 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
   const [failed, setFailed] = useState(false);
   const fail = () => { setGl(false); setList(true); setFailed(true); track("webgl_unavailable"); };
   const showList = list || !gl;
+  const [touched, setTouched] = useState(false);
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
@@ -46,14 +47,13 @@ export function BodyScreen({ view, onViewChange, onDone, onClose, initial }: Pro
             </Button>
           ) : null}
           <div className="min-w-0">
-            <p className="font-mono text-sm tracking-widest text-highlight">{sel ? "02" : "01"} / 03</p>
-            <h1 className="text-sm">{sel ? sel.area : "Tap to log"}</h1>
-            <p className="text-sm text-muted-foreground">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : "Drag to turn"}</p>
+            <h1 className="text-base font-medium">{sel ? sel.area : "Tap to log"}</h1>
+            <p className="text-sm text-muted-foreground">{sel ? (sel.via === "3d" ? "Tap the body to move the spot" : "Add a note") : spots.length ? `${spots.length} spot${spots.length > 1 ? "s" : ""} added. Tap to add more` : showList ? "Choose an area" : touched ? "Tap where it hurts" : "Drag to turn, tap where it hurts"}</p>
           </div>
         </div>
       </header>
 
-      <div className="glass relative mx-3 my-3 min-h-0 flex-1 overflow-hidden">
+      <div className="glass relative mx-3 my-3 min-h-0 flex-1 overflow-hidden" onPointerDown={() => setTouched(true)}>
         {showList ? (
           <div className="flex max-h-full flex-col gap-3 overflow-y-auto p-5">
           {failed && <p role="status" className="text-sm text-muted-foreground">The 3D body could not load. Choose an area from the list instead.</p>}

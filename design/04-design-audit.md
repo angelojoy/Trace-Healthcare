@@ -1,6 +1,6 @@
 # Design audit: every screen against the references and taste.md (2026-12-12)
 
-**Step:** 5 Hi-fi design, step 2 of the design pass. **Status: approved 2026-12-12 ("ok", with all recommendations). PR A (D1 to D3) merged, see decision 0015. PR B (D4, D7 to D10) built, see decision 0016. PR C (D5, D6, D14, micro-animations) built, see decision 0017. D not started.**
+**Step:** 5 Hi-fi design, step 2 of the design pass. **Status: approved 2026-12-12 ("ok", with all recommendations). PR A (D1 to D3) merged, see decision 0015. PR B (D4, D7 to D10) built, see decision 0016. PR C (D5, D6, D14, micro-animations) built, see decision 0017. PR D (D11 to D13, D15 to D17) built, see decision 0018. The design pass is complete; not yet tested with people.**
 **Method:** Playwright screenshots of the live build at 390x844 (`design/03-prototype/screenshots/2026-12-12-audit/`), checked against `research/11-design-references.md`, `research/12-reference-screens.md` and the taste.md design principles. AI-reviewed; a human has not signed off.
 **Not covered:** real phones, motion (none exists), dark mode, the 360x640 and landscape layouts (checked last round for function, not for looks), the Data screen visuals (only its text was reviewed earlier), and the lower sections of Browse with many logs.
 
@@ -53,6 +53,8 @@ Rules from Apple HIG and Material/SAP: purposeful, 150 to 300 ms, **never block 
 - **PR B done:** D4, D7, D8, D9, D10. **Correction to D10:** "Not now" did not cancel the spot; it skipped the note, and Next was hidden until a note was typed. Fixed with one always-visible Next. The "..." menu for Delete was not built (see decision 0016).
 
 - **PR C done:** D5, D6, D14 and the motion list (minus the nav indicator slide). Also put white behind two loose texts.
+
+- **PR D done:** D11, D12, D13, D15 (placeholder; date format unverified), D16, D17 (Continue kept at the bottom, see decision 0018).
 
 ## Suggested order (smallest safe steps)
 1. **PR A, P1 fixes:** D1, D2, D3 (Severity and Summary). These are defects.

@@ -229,7 +229,7 @@ export function EntryScreen({ entry, all, onOpen, onBack, onShare, onDelete, onE
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="gp" className={cap}>GP (optional)</Label>
-              <Input id="gp" list="gp-names" value={gp} onChange={(e) => { setGp(e.target.value); save({ gp: e.target.value || undefined }); }} onBlur={() => gp.trim() && track("gp_added")} placeholder="Dr. Byrne" autoComplete="off" className="h-12 rounded-sm" />
+              <Input id="gp" list="gp-names" value={gp} onChange={(e) => { setGp(e.target.value); save({ gp: e.target.value || undefined }); }} onBlur={() => gp.trim() && track("gp_added")} placeholder="Your GP's name" autoComplete="off" className="h-12 rounded-sm" />
               <datalist id="gp-names">{suggestions.map((g) => <option key={g} value={g} />)}</datalist>
             </div>
 

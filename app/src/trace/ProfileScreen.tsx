@@ -31,7 +31,7 @@ export function ProfileScreen({ onDone }: { onDone: (p: Profile) => void }) {
           <ToggleGroup
             variant="outline"
             aria-labelledby="body-label"
-            className="w-full flex-wrap"
+            className="w-full"
             value={[body]}
             onValueChange={(v) => { if (v[0]) setBody(v[0] as BodyView); }}
           >
@@ -39,7 +39,7 @@ export function ProfileScreen({ onDone }: { onDone: (p: Profile) => void }) {
               <ToggleGroupItem
                 key={o.value}
                 value={o.value}
-                className="h-11 rounded-sm text-sm data-pressed:border-highlight data-pressed:bg-highlight/10 data-pressed:text-highlight"
+                className="h-11 flex-1 rounded-sm text-sm data-pressed:border-highlight data-pressed:bg-highlight/10 data-pressed:text-highlight"
               >
                 {o.label}
               </ToggleGroupItem>

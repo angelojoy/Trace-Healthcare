@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session.
 
+## 2026-12-15 — 05 Hi-fi: design pass D (polish) and end of the design pass
+- **What we did:** Removed the step counter and showed the drag hint only until the first touch, plain tick for always-included Share items, clearer Browse wording, neutral GP placeholder, outline location button, full-width body choice on Profile.
+- **Why:** Remaining audit items D11 to D13, D15 to D17.
+- **Decisions:** `[decision]` Design pass D. **Decided by:** me approved the audit; AI built. Link: `decisions/0018-design-pass-d-polish.md`.
+- **What failed:** none new. The e2e tap coordinates had to move because the Body header got shorter, which is expected, not a defect.
+- **What we learned:** `[learning]` Anything that tests by screen position breaks when a header changes height; tap by area, not by pixel, if this grows.
+- **Evidence:** `[metric]` 26/27 e2e (the 27th needs an analytics key), 10/10 layout checks, 13 unit tests. `[research]` Still AI review only: no real users have seen passes A to D.
+- **Next:** merge, then test the new build with 2 to 3 real people (`research/usability-test-script.md`), compare PostHog before and after, then write the case study.
+- **Tools used / where AI helped (and what a human verified):** Claude wrote and tested the changes. A human has not seen pass D on a phone.
+- **Artifacts saved in:** `decisions/0018`, `design/03-prototype/screenshots/2026-12-12-audit/after-D-*`
+
 ## 2026-12-15 — 05 Hi-fi: design pass C (look and feel)
 - **What we did:** Sentence case instead of monospace capitals, the real body on the Welcome screen instead of the helix, one control radius, micro-animations (screen slides, marker pop, severity nudge, history bars, button press), all off under Reduce Motion.
 - **Why:** Audit items D5, D6, D14 and the motion plan, approved by the user.
